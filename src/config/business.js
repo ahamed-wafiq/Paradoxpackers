@@ -15,7 +15,7 @@ export const BUSINESS_CONFIG = {
 
   contact: {
     // Replace placeholders below with your actual business details
-    phone: '[INSERT CLIENT PHONE NUMBER]',
+    phone: '+91 83698 76686',
     email: '[INSERT CLIENT EMAIL]',
     whatsapp: '[INSERT WHATSAPP NUMBER]', // Recommended format when configured: 9198XXXXXXXX
 
