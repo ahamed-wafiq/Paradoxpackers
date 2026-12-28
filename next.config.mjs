@@ -3,12 +3,20 @@ const nextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
   },
-  async rewrites() {
-    const apiTarget = process.env.API_PROXY_TARGET || 'http://127.0.0.1:5000';
+  async headers() {
     return [
       {
-        source: '/api/:path*',
-        destination: `${apiTarget}/api/:path*`,
+        source: '/(.*)',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'X-DNS-Prefetch-Control', value: 'on' },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=()',
+          },
+        ],
       },
     ];
   },

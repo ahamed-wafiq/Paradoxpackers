@@ -1,11 +1,7 @@
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || '').replace(/\/$/, '');
-
 const requestJson = async (endpoint, options = {}) => {
-  const url = `${API_BASE_URL}${endpoint}`;
-
   let response;
   try {
-    response = await fetch(url, {
+    response = await fetch(endpoint, {
       headers: {
         'Content-Type': 'application/json',
         ...(options.headers || {}),
@@ -14,7 +10,7 @@ const requestJson = async (endpoint, options = {}) => {
     });
   } catch {
     const networkError = new Error(
-      'Unable to reach the booking server. Please ensure the backend service is running or connect with us directly on WhatsApp.'
+      'Unable to reach the booking server. Please ensure the application is running or connect with us directly on WhatsApp.'
     );
     networkError.code = 'NETWORK_ERROR';
     throw networkError;

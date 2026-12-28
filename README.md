@@ -1,13 +1,14 @@
-# Paradox Packers and Movers — Business Website & Booking Platform
+# Paradox Packers and Movers — Single Node.js Next.js Application
 
-Complete full-stack website and online quote/booking system for **Paradox Packers and Movers**, built with **Next.js (App Router)** for server-side SEO rendering and **Express.js + MongoDB** for backend lead & booking persistence, serving **Mira-Bhayander**, **Dahisar**, **Thane**, and nearby areas in the Mumbai Metropolitan Region (MMR).
+Complete full-stack website and online quote/booking platform for **Paradox Packers and Movers**, built as a **single Next.js 15 App Router Node.js application** with integrated API route handlers and MongoDB persistence—ready for cPanel shared hosting (Setup Node.js App) or any Node.js server.
 
 ---
 
 ## Tech Stack
 
-- **Frontend (SSR & SEO):** Next.js 15 (App Router), React 18, JavaScript, Tailwind CSS, Framer Motion, React Hook Form, Zod, Lucide React, React Hot Toast, EmailJS (optional client fallback)
-- **Backend:** Node.js, Express.js, MongoDB + Mongoose, Zod validation, Helmet, CORS, Express Rate Limit, Nodemailer (optional SMTP integration)
+- **Framework & UI:** Next.js 15 (App Router), React 18, JavaScript, Tailwind CSS, Framer Motion, Lucide React
+- **Forms & Validation:** React Hook Form, Zod, React Hot Toast, EmailJS (optional fallback)
+- **Backend & Database (Integrated in Next.js):** Next.js App Router API Route Handlers (`src/app/api/*`), MongoDB + Mongoose (`src/lib/db.js`, `src/lib/models/*`), Nodemailer (`src/lib/mailer.js`), custom rate limiting, input sanitization, and security headers (`src/lib/security.js`, `next.config.mjs`)
 
 ---
 
@@ -17,27 +18,12 @@ Complete full-stack website and online quote/booking system for **Paradox Packer
 client1/
 ├── public/
 │   └── favicon.svg
-├── server/
-│   ├── config/
-│   │   ├── db.js
-│   │   └── mailer.js
-│   ├── controllers/
-│   │   ├── bookingController.js
-│   │   └── contactController.js
-│   ├── middleware/
-│   │   ├── errorMiddleware.js
-│   │   └── sanitizeMiddleware.js
-│   ├── models/
-│   │   ├── Booking.js
-│   │   └── Contact.js
-│   ├── routes/
-│   │   ├── bookingRoutes.js
-│   │   └── contactRoutes.js
-│   ├── .env.example
-│   ├── package.json
-│   └── server.js
 ├── src/
 │   ├── app/
+│   │   ├── api/
+│   │   │   ├── bookings/route.js    # POST /api/bookings
+│   │   │   ├── contact/route.js     # POST /api/contact
+│   │   │   └── health/route.js      # GET /api/health
 │   │   ├── about/page.js
 │   │   ├── contact/page.js
 │   │   ├── locations/page.js
@@ -58,7 +44,6 @@ client1/
 │   │   ├── Footer/
 │   │   ├── Hero/
 │   │   ├── Navbar/
-│   │   ├── ProcessSteps/
 │   │   ├── ServiceCard/
 │   │   ├── Testimonials/
 │   │   ├── WhyChooseUs/
@@ -66,14 +51,23 @@ client1/
 │   │   ├── ServicesClient.jsx
 │   │   └── ToastProvider.jsx
 │   ├── config/
-│   │   └── business.js
+│   │   └── business.js              # Centralized business info & links
 │   ├── data/
 │   │   └── services.js
+│   ├── lib/
+│   │   ├── models/
+│   │   │   ├── Booking.js
+│   │   │   └── Contact.js
+│   │   ├── db.js                    # Cached MongoDB/Mongoose connector
+│   │   ├── mailer.js                # Nodemailer SMTP helper
+│   │   └── security.js              # Sanitization, rate limit, payload cap
 │   └── services/
-│       └── api.js
+│       └── api.js                   # Same-origin /api/* fetch wrapper
 ├── .env.example
+├── DEPLOYMENT_CPANEL.md             # cPanel Setup Node.js App guide
 ├── next.config.mjs
 ├── package.json
+├── server.js                        # Single-process cPanel Node.js startup file
 └── tailwind.config.js
 ```
 
@@ -85,11 +79,11 @@ Edit **`src/config/business.js`** to update all business details in one place:
 
 - `contact.phone` — business phone number (automatically wires `tel:` links)
 - `contact.email` — business email (automatically wires `mailto:` links)
-- `contact.whatsapp` — WhatsApp number with country code, e.g. `9198XXXXXXXX`
-- `contact.businessHours` — displayed in header, footer, and contact page when set
-- `contact.address` & `contact.googleMapsEmbedUrl` — activates address display and interactive Google Map on Locations and Contact pages when set
+- `contact.whatsapp` — WhatsApp number with country code (e.g. `918369876686`)
+- `contact.googleBusinessProfileUrl` — Google Business Profile / Review link for the "Share Review" button
+- `contact.businessHours`, `contact.address`, `contact.googleMapsEmbedUrl` — optional fields shown automatically when populated
 - `testimonials` — add verified customer reviews here as they are collected
-- `siteUrl` — set your production domain (automatically used in canonical tags, JSON-LD, `sitemap.xml`, and `robots.txt`)
+- `siteUrl` — set your production domain (used in canonical tags, JSON-LD, `sitemap.xml`, and `robots.txt`)
 
 ---
 
@@ -97,51 +91,48 @@ Edit **`src/config/business.js`** to update all business details in one place:
 
 ### 1. Prerequisites
 
-- Node.js 20+ and npm
+- Node.js 20+ (LTS recommended; tested on Node.js 22)
 - MongoDB (local MongoDB Community Server or MongoDB Atlas URI)
 
 ### 2. Install Dependencies
 
 ```bash
 npm install
-npm --prefix server install
 ```
 
 ### 3. Configure Environment Variables
 
-- **Backend (`server/.env`):** Copy `server/.env.example` to `server/.env`:
-  ```env
-  PORT=5000
-  NODE_ENV=development
-  MONGODB_URI=mongodb://127.0.0.1:27017/paradox_packers
-  CORS_ORIGIN=http://localhost:3001,http://127.0.0.1:3001
+Copy `.env.example` to `.env` (or `.env.local`):
 
-  # Optional SMTP email notifications
-  OWNER_EMAIL=owner@yourdomain.com
-  SMTP_HOST=smtp.gmail.com
-  SMTP_PORT=587
-  SMTP_SECURE=false
-  SMTP_USER=your-smtp-user@gmail.com
-  SMTP_PASS=your-app-password
-  EMAIL_FROM="Paradox Packers and Movers <your-smtp-user@gmail.com>"
-  ```
-- **Frontend (`.env.local`):** Copy `.env.example` to `.env.local` if you need a custom `NEXT_PUBLIC_API_BASE_URL`, `API_PROXY_TARGET`, EmailJS keys, or `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`. By default, `next.config.mjs` proxies `/api/*` to `http://127.0.0.1:5000/api/*`.
+```env
+NODE_ENV=development
+PORT=3001
+MONGODB_URI=mongodb://127.0.0.1:27017/paradox_packers
+
+# Optional SMTP email notifications
+OWNER_EMAIL=owner@yourdomain.com
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your-smtp-user@gmail.com
+SMTP_PASS=your-app-password
+EMAIL_FROM="Paradox Packers and Movers <your-smtp-user@gmail.com>"
+```
 
 ### 4. Run Locally
 
-Start the backend server (Terminal 1):
-
-```bash
-npm run server:dev
-```
-
-Start the Next.js frontend dev server (Terminal 2):
-
+Development mode:
 ```bash
 npm run dev
 ```
 
-Visit `http://localhost:3001`.
+Production build & single-process server:
+```bash
+npm run build
+npm start
+```
+
+(`server.js` automatically reads `process.env.PORT`, defaulting to `3000` if `PORT` is unset.)
 
 ---
 
@@ -153,12 +144,6 @@ Visit `http://localhost:3001`.
 
 ---
 
-## Production Build & Deployment
+## cPanel Shared Hosting Deployment
 
-1. Build the Next.js application:
-   ```bash
-   npm run build
-   ```
-2. Run Next.js in production mode (`npm run start`) on Vercel, Railway, Render, or a Node.js server.
-3. Deploy `server/` with MongoDB Atlas (`MONGODB_URI`) and set `CORS_ORIGIN` to your live domain.
-4. Set `NEXT_PUBLIC_API_BASE_URL` (or `API_PROXY_TARGET`) to your deployed Express API URL before building Next.js.
+See **[DEPLOYMENT_CPANEL.md](./DEPLOYMENT_CPANEL.md)** for full step-by-step instructions for deploying this single Node.js application on HostMarket cPanel using **Setup Node.js App**.

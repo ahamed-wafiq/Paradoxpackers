@@ -1,18 +1,19 @@
 import crypto from 'node:crypto';
+import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import Booking, { PROPERTY_TYPES, SERVICE_OPTIONS } from '../models/Booking.js';
-import { isDatabaseConnected } from '../config/db.js';
-import { sendBookingEmails } from '../config/mailer.js';
+import Booking, { PROPERTY_TYPES, SERVICE_OPTIONS } from '../../../lib/models/Booking';
+import { connectDB, isDatabaseConnected } from '../../../lib/db';
+import { sendBookingEmails } from '../../../lib/mailer';
+import {
+  checkRateLimit,
+  readJsonBodyWithLimit,
+  sanitizeValue,
+  indianMobileRegex,
+  normalizeIndianPhone,
+  handleApiError,
+} from '../../../lib/security';
 
-const indianMobileRegex = /^(?:\+91[\s-]?)?[6-9]\d{9}$/;
-
-const normalizeIndianPhone = (raw) => {
-  const digits = String(raw || '').replace(/[\s-]/g, '');
-  if (digits.startsWith('+91')) return `+91${digits.slice(3)}`;
-  if (digits.startsWith('91') && digits.length === 12) return `+91${digits.slice(2)}`;
-  if (digits.startsWith('0') && digits.length === 11) return `+91${digits.slice(1)}`;
-  return `+91${digits}`;
-};
+export const dynamic = 'force-dynamic';
 
 const isNotPastDate = (dateStr) => {
   const parsed = new Date(dateStr);
@@ -86,9 +87,20 @@ const generateBookingId = () => {
   return `PPM-${datePart}-${randomPart}`;
 };
 
-export const createBooking = async (req, res, next) => {
+export async function POST(request) {
   try {
-    const parsed = bookingValidationSchema.safeParse(req.body);
+    const rateLimitResponse = checkRateLimit(request, {
+      keyPrefix: 'bookings',
+      max: 20,
+      message:
+        'Too many form submissions. Please wait a few minutes or contact us on WhatsApp.',
+    });
+    if (rateLimitResponse) return rateLimitResponse;
+
+    const rawBody = await readJsonBodyWithLimit(request, 50 * 1024);
+    const cleanBody = sanitizeValue(rawBody);
+
+    const parsed = bookingValidationSchema.safeParse(cleanBody);
     if (!parsed.success) {
       const fieldErrors = {};
       for (const issue of parsed.error.issues) {
@@ -97,24 +109,31 @@ export const createBooking = async (req, res, next) => {
           fieldErrors[key] = issue.message;
         }
       }
-      return res.status(400).json({
-        success: false,
-        message: parsed.error.issues[0]?.message || 'Please check the booking form fields.',
-        errors: fieldErrors,
-      });
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            parsed.error.issues[0]?.message || 'Please check the booking form fields.',
+          errors: fieldErrors,
+        },
+        { status: 400 }
+      );
     }
 
+    await connectDB();
     if (!isDatabaseConnected()) {
-      return res.status(503).json({
-        success: false,
-        code: 'DB_UNAVAILABLE',
-        message:
-          'Online booking database is currently not connected. Please send your quote request directly via WhatsApp or call us.',
-      });
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'DB_UNAVAILABLE',
+          message:
+            'Online booking database is currently not connected. Please send your quote request directly via WhatsApp or call us.',
+        },
+        { status: 503 }
+      );
     }
 
     let bookingId = generateBookingId();
-    // Ensure uniqueness in the rare event of a collision
     while (await Booking.exists({ bookingId })) {
       bookingId = generateBookingId();
     }
@@ -135,22 +154,25 @@ export const createBooking = async (req, res, next) => {
 
     const emailStatus = await sendBookingEmails(booking);
 
-    return res.status(201).json({
-      success: true,
-      bookingId: booking.bookingId,
-      message: 'Your relocation quote request has been saved.',
-      emailStatus,
-      data: {
+    return NextResponse.json(
+      {
+        success: true,
         bookingId: booking.bookingId,
-        name: booking.name,
-        propertyType: booking.propertyType,
-        movingDate: booking.movingDate,
-        services: booking.services,
-        status: booking.status,
-        createdAt: booking.createdAt,
+        message: 'Your relocation quote request has been saved.',
+        emailStatus,
+        data: {
+          bookingId: booking.bookingId,
+          name: booking.name,
+          propertyType: booking.propertyType,
+          movingDate: booking.movingDate,
+          services: booking.services,
+          status: booking.status,
+          createdAt: booking.createdAt,
+        },
       },
-    });
+      { status: 201 }
+    );
   } catch (error) {
-    next(error);
+    return handleApiError(error);
   }
-};
+}
