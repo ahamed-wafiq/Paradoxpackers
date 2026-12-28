@@ -8,16 +8,17 @@ import { BUSINESS_CONFIG, isConfiguredValue } from '../config/business';
 export const metadata = {
   metadataBase: new URL(BUSINESS_CONFIG.siteUrl),
   title: {
-    default: `${BUSINESS_CONFIG.brandName} | Home & Office Relocation in Mira-Bhayander, Dahisar & Thane`,
+    default: `${BUSINESS_CONFIG.brandName} | Home & Office Relocation Across Mumbai`,
     template: `%s | ${BUSINESS_CONFIG.brandName}`,
   },
   description:
-    'Paradox Packers and Movers provides reliable household shifting, office relocation, packing, loading, and furniture transportation across Mira-Bhayander, Dahisar, Thane, and nearby MMR areas.',
+    'Paradox Packers and Movers provides reliable household shifting, office relocation, packing, loading, and furniture transportation across Bhayander, Mira Road, Dahisar, Borivali, and all over Mumbai.',
   keywords: [
-    'Packers and Movers Mira Road',
     'Packers and Movers Bhayander',
+    'Packers and Movers Mira Road',
     'Packers and Movers Dahisar',
-    'Packers and Movers Thane',
+    'Packers and Movers Borivali',
+    'Packers and Movers Mumbai',
     'Home Shifting Services',
     'Office Relocation Services',
   ],
@@ -27,7 +28,7 @@ export const metadata = {
     siteName: BUSINESS_CONFIG.brandName,
     title: `${BUSINESS_CONFIG.brandName} | ${BUSINESS_CONFIG.tagline}`,
     description:
-      'Professional home and office relocation services across Mira-Bhayander, Dahisar, Thane and nearby Mumbai Metropolitan Region.',
+      'Professional home and office relocation services across Bhayander, Mira Road, Dahisar, Borivali and all over Mumbai.',
   },
   icons: {
     icon: '/favicon.svg',
@@ -40,16 +41,7 @@ function buildLocalBusinessStructuredData() {
     '@type': 'MovingCompany',
     name: BUSINESS_CONFIG.brandName,
     url: BUSINESS_CONFIG.siteUrl,
-    areaServed: [
-      'Mira-Bhayander',
-      'Mira Road',
-      'Bhayander East',
-      'Bhayander West',
-      'Dahisar East',
-      'Dahisar West',
-      'Thane',
-      'Mumbai Metropolitan Region',
-    ],
+    areaServed: ['Bhayander', 'Mira Road', 'Dahisar', 'Borivali', 'Mumbai'],
   };
 
   if (isConfiguredValue(BUSINESS_CONFIG.contact.phone)) {
@@ -79,7 +71,7 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
       </head>

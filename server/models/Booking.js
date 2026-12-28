@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-export const PROPERTY_TYPES = ['1 BHK', '2 BHK', '3 BHK', '4 BHK', 'Office', 'Other'];
+export const PROPERTY_TYPES = ['1 RK', '1 BHK', '2 BHK', '3 BHK', '4 BHK', 'Office', 'Other'];
 export const SERVICE_OPTIONS = [
   'Packing',
   'Loading',

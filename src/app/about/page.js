@@ -7,7 +7,7 @@ import aboutTeamImg from '../../assets/about-packers-team.jpg';
 export const metadata = {
   title: 'About Us',
   description:
-    'Learn about Paradox Packers and Movers — a home and office relocation service provider serving Mira-Bhayander, Dahisar, Thane and nearby MMR areas with careful handling.',
+    'Learn about Paradox Packers and Movers — a home and office relocation service provider serving Bhayander, Mira Road, Dahisar, Borivali and all over Mumbai.',
   alternates: {
     canonical: '/about',
   },
@@ -39,28 +39,28 @@ const approachPillars = [
 export default function AboutPage() {
   return (
     <>
-      <section className="bg-navy-900 py-12 sm:py-16 text-white">
+      <section className="bg-navy-900 py-10 sm:py-12 text-white">
         <div className="container-shell">
           <div className="max-w-2xl">
-            <span className="inline-block rounded-full bg-amber-500/20 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-400 mb-3">
+            <span className="inline-block rounded-full bg-amber-500/20 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-2.5">
               About Us
             </span>
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4">
+            <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight mb-3">
               Your Trusted Partner for a Smooth Relocation
             </h1>
-            <p className="text-base text-slate-200 leading-relaxed">
-              Home and office relocation services across Mira-Bhayander, Dahisar, Thane,
-              and nearby MMR areas.
+            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              Home and office relocation services across Bhayander, Mira Road, Dahisar,
+              Borivali, and all over Mumbai.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="py-14 lg:py-20 bg-white">
+      <section className="py-10 lg:py-14 bg-white">
         <div className="container-shell">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-elevated">
+              <div className="overflow-hidden rounded-xl border border-slate-200 shadow-card">
                 <Image
                   src={aboutTeamImg}
                   alt="Paradox Packers and Movers relocation crew wrapping a wooden sofa with bubble wrap and corrugated sheet"
@@ -70,34 +70,34 @@ export default function AboutPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6 space-y-5">
-              <h2 className="font-display text-3xl font-bold text-navy-800">
+            <div className="lg:col-span-6 space-y-4">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-navy-800">
                 Organized Moving &amp; Careful Handling
               </h2>
-              <p className="text-base text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Paradox Packers and Movers helps families and businesses relocate
-                smoothly across Mira Road, Bhayander, Dahisar, Thane, and nearby MMR
-                locations—with disciplined packing, safe loading, and reliable
+                smoothly across Bhayander, Mira Road, Dahisar, Borivali, and all over
+                Mumbai—with disciplined packing, safe loading, and reliable
                 transportation.
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 {approachPillars.map((pillar) => {
                   const Icon = pillar.icon;
                   return (
                     <div
                       key={pillar.title}
-                      className="rounded-xl bg-surface p-4 border border-slate-200/80"
+                      className="rounded-lg bg-surface p-3.5 border border-slate-200/80"
                     >
-                      <div className="mb-2.5 flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy-800 text-amber-400">
-                          <Icon className="h-4 w-4" />
+                      <div className="mb-1.5 flex items-center gap-2">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-navy-800 text-amber-400">
+                          <Icon className="h-3.5 w-3.5" />
                         </span>
-                        <h3 className="font-display text-base font-bold text-navy-800">
+                        <h3 className="font-display text-xs sm:text-sm font-bold text-navy-800">
                           {pillar.title}
                         </h3>
                       </div>
-                      <p className="text-xs sm:text-sm text-slate-600 leading-snug">
+                      <p className="text-[11px] sm:text-xs text-slate-600 leading-snug">
                         {pillar.description}
                       </p>
                     </div>
@@ -108,7 +108,7 @@ export default function AboutPage() {
               <div className="pt-2 flex flex-wrap gap-3">
                 <Link href="/#booking-section" className="btn-primary">
                   <span>Request a Free Quote</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <Link href="/services" className="btn-navy">
                   <span>View Services</span>
@@ -121,20 +121,21 @@ export default function AboutPage() {
 
       <WhyChooseUs />
 
-      <section className="py-12 bg-navy-900 text-white">
-        <div className="container-shell flex flex-col sm:flex-row items-center justify-between gap-5">
+      <section className="py-10 bg-navy-900 text-white">
+        <div className="container-shell flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-center sm:text-left">
-            <h2 className="font-display text-2xl font-bold text-white mb-1">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-white mb-1">
               Ready to Schedule Your Move?
             </h2>
-            <p className="text-slate-300 text-sm">
-              Get a tailored quote for Mira-Bhayander, Dahisar, or Thane.
+            <p className="text-slate-300 text-xs sm:text-sm">
+              Get a tailored quote for Bhayander, Mira Road, Dahisar, Borivali &amp; all
+              Mumbai.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2.5">
             <Link href="/#booking-section" className="btn-primary">
               <span>Book Your Move</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link href="/contact" className="btn-outline-light">
               <span>Contact Us</span>

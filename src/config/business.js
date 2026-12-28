@@ -2,8 +2,8 @@
  * CENTRALIZED BUSINESS CONFIGURATION
  * ----------------------------------
  * Update phone number, email, WhatsApp, business hours, office address,
- * Google Maps integration, social links, service areas, and verified reviews
- * in this single file without modifying UI components.
+ * Google Business Profile link, Google Maps integration, service areas,
+ * and verified reviews in this single file without modifying UI components.
  */
 
 export const BUSINESS_CONFIG = {
@@ -11,32 +11,32 @@ export const BUSINESS_CONFIG = {
   shortName: 'PARADOX PACKERS & MOVERS',
   category: 'Packers and Movers / Home and Office Relocation',
   tagline: 'Moving Made Easy. Every Step of the Way.',
-  regionSummary: 'Mira-Bhayander, Dahisar, Thane & Nearby MMR Areas',
+  regionSummary: 'Bhayander, Mira Road, Dahisar, Borivali & All Over Mumbai',
 
   contact: {
-    // Replace placeholders below with your actual business details
     phone: '+91 83698 76686',
-    email: '[INSERT CLIENT EMAIL]',
-    whatsapp: '[INSERT WHATSAPP NUMBER]', // Recommended format when configured: 9198XXXXXXXX
+    email: 'paradoxpackersandmovers@gmail.com',
+    whatsapp: '[INSERT WHATSAPP NUMBER]', // Recommended format when configured: 918369876686
+
+    // Paste your Google Business Profile / Google Review URL below
+    googleBusinessProfileUrl: '',
 
     // Optional fields — displayed automatically only when non-empty
-    businessHours: '', // e.g., 'Mon – Sun: 8:00 AM – 9:00 PM'
-    address: '', // e.g., 'Shop No. 4, Ground Floor, Mira Road East, Thane - 401107'
-    googleMapsEmbedUrl: '', // Paste Google Maps Embed iframe src URL once address is finalized
+    businessHours: '',
+    address: '',
+    googleMapsEmbedUrl: '',
     googleMapsDirectionsUrl: '',
   },
 
   whatsappDefaultMessage:
     'Hello Paradox Packers and Movers, I am interested in your relocation services. Please share the details.',
 
-  // Optional social media URLs — only rendered in footer when non-empty
   socialLinks: {
     facebook: '',
     instagram: '',
     linkedin: '',
   },
 
-  // Optional EmailJS client-side fallback (only used if backend SMTP is not configured)
   emailJs: {
     serviceId: process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || '',
     templateId: process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || '',
@@ -45,51 +45,36 @@ export const BUSINESS_CONFIG = {
 
   primaryLocations: [
     {
+      name: 'Bhayander',
+      zone: 'Mira-Bhayander',
+      description: 'Home shifting, packing, and office relocation across Bhayander.',
+      keywords: 'Packers and Movers Bhayander',
+    },
+    {
       name: 'Mira Road',
       zone: 'Mira-Bhayander',
-      description: 'Home shifting and office moves across Mira Road East & West.',
+      description: 'Household and office moving services across Mira Road.',
       keywords: 'Packers and Movers Mira Road',
     },
     {
-      name: 'Bhayander East',
-      zone: 'Mira-Bhayander',
-      description: 'Household packing, loading, and local shifting in Bhayander East.',
-      keywords: 'Packers and Movers Bhayander East',
-    },
-    {
-      name: 'Bhayander West',
-      zone: 'Mira-Bhayander',
-      description: 'Careful furniture packing and home moves in Bhayander West.',
-      keywords: 'Packers and Movers Bhayander West',
-    },
-    {
-      name: 'Dahisar East',
+      name: 'Dahisar',
       zone: 'Western Suburbs',
-      description: 'Local shifting and furniture transport across Dahisar East.',
-      keywords: 'Packers and Movers Dahisar East',
+      description: 'Local shifting and furniture transport across Dahisar.',
+      keywords: 'Packers and Movers Dahisar',
     },
     {
-      name: 'Dahisar West',
+      name: 'Borivali',
       zone: 'Western Suburbs',
-      description: 'Organized home and office relocation in Dahisar West.',
-      keywords: 'Packers and Movers Dahisar West',
-    },
-    {
-      name: 'Thane',
-      zone: 'Thane & MMR',
-      description: 'Home and office moves across Thane and nearby MMR areas.',
-      keywords: 'Packers and Movers Thane',
+      description: 'Organized home and office relocation across Borivali.',
+      keywords: 'Packers and Movers Borivali',
     },
   ],
 
-  additionalCoverageNote:
-    'Nearby Mumbai Metropolitan Region (MMR) routes available upon request.',
+  additionalCoverageNote: 'We serve all over Mumbai.',
 
   // Add genuine, verified customer reviews here as they are received.
-  // Keep empty ([]) when no verified reviews are available yet.
   testimonials: [],
 
-  // Canonical base URL for SEO tags (update to your production domain)
   siteUrl: 'https://paradoxpackers.example.com',
 };
 
@@ -124,6 +109,16 @@ export const getWhatsAppHref = (customMessage) => {
 
   const digits = whatsapp.replace(/\D/g, '');
   return `https://wa.me/${digits}?text=${message}`;
+};
+
+export const getGoogleBusinessReviewHref = () => {
+  const { googleBusinessProfileUrl } = BUSINESS_CONFIG.contact;
+  if (isConfiguredValue(googleBusinessProfileUrl)) {
+    return googleBusinessProfileUrl.trim();
+  }
+  return `https://www.google.com/search?q=${encodeURIComponent(
+    BUSINESS_CONFIG.brandName
+  )}`;
 };
 
 export const getGoogleMapsEmbedUrl = () => {

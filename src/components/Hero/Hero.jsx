@@ -38,35 +38,35 @@ const trustHighlights = [
 export default function Hero({ onScrollToBooking }) {
   return (
     <section className="relative bg-navy-900 overflow-hidden">
-      <div className="container-shell relative z-10 py-12 sm:py-16 lg:py-20">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <div className="container-shell relative z-10 py-10 sm:py-14 lg:py-16">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
             className="lg:col-span-6 text-white"
           >
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/15 px-3.5 py-1.5 text-xs sm:text-sm font-medium text-amber-300">
-              <MapPin className="h-4 w-4 text-amber-400 shrink-0" />
-              <span>Mira-Bhayander &bull; Dahisar &bull; Thane</span>
+            <div className="mb-3.5 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-1 text-[11px] sm:text-xs font-medium text-amber-300">
+              <MapPin className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+              <span>Bhayander &bull; Mira Road &bull; Dahisar &bull; Borivali &bull; All Mumbai</span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl xl:text-[54px] font-bold leading-[1.12] text-white mb-5">
+            <h1 className="font-display text-2xl sm:text-3xl lg:text-[38px] font-bold leading-[1.15] text-white mb-4">
               Moving Made Easy.{' '}
               <span className="text-amber-400">Every Step of the Way.</span>
             </h1>
 
-            <p className="text-base sm:text-lg leading-relaxed text-slate-200 max-w-xl mb-8">
+            <p className="text-sm sm:text-[15px] leading-relaxed text-slate-200 max-w-lg mb-6">
               Professional home and office relocation services you can trust. Safe
               packing, reliable transportation, and hassle-free shifting across
-              Mira-Bhayander, Dahisar and Thane.
+              Bhayander, Mira Road, Dahisar, Borivali and all over Mumbai.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <button
                 type="button"
                 onClick={onScrollToBooking}
-                className="btn-primary text-base px-7 py-4"
+                className="btn-primary px-6 py-3"
               >
                 <span>Book Your Move</span>
                 <ArrowRight className="h-4 w-4" />
@@ -75,7 +75,7 @@ export default function Hero({ onScrollToBooking }) {
               <button
                 type="button"
                 onClick={onScrollToBooking}
-                className="btn-outline-light text-base px-7 py-4"
+                className="btn-outline-light px-6 py-3"
               >
                 <span>Get a Free Quote</span>
               </button>
@@ -85,10 +85,10 @@ export default function Hero({ onScrollToBooking }) {
           <motion.div
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.55, delay: 0.1, ease: 'easeOut' }}
+            transition={{ duration: 0.5, delay: 0.08, ease: 'easeOut' }}
             className="lg:col-span-6"
           >
-            <div className="relative rounded-2xl overflow-hidden shadow-elevated border border-white/15 bg-navy-800">
+            <div className="relative rounded-xl overflow-hidden shadow-elevated border border-white/15 bg-navy-800">
               <Image
                 src={heroTruckImg}
                 alt="Paradox Packers and Movers commercial moving truck and uniformed crew loading wrapped household boxes outside a residential apartment building"
@@ -102,20 +102,20 @@ export default function Hero({ onScrollToBooking }) {
       </div>
 
       <div className="bg-white border-b border-slate-200">
-        <div className="container-shell py-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="container-shell py-3.5">
+          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
             {trustHighlights.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.title}
-                  className="flex items-center gap-2.5 rounded-lg bg-surface px-3 py-2.5 border border-slate-200/70"
+                  className="flex items-center gap-2.5 rounded-lg bg-surface px-3 py-2 border border-slate-200/70"
                 >
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-navy-800 text-amber-400">
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="font-display text-xs sm:text-sm font-bold text-navy-800 truncate">
+                    <h2 className="font-display text-xs sm:text-[13px] font-bold text-navy-800 truncate">
                       {item.title}
                     </h2>
                     <p className="text-[11px] text-slate-600 truncate">{item.subtitle}</p>

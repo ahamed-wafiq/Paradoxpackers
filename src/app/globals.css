@@ -6,17 +6,19 @@
   html {
     scroll-behavior: smooth;
     overflow-x: hidden;
+    font-size: 14px;
   }
 
   body {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     color: #1E293B;
     background-color: #FFFFFF;
     overflow-x: hidden;
+    font-size: 0.875rem;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     color: #102A43;
     letter-spacing: -0.02em;
   }
@@ -28,22 +30,22 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-amber-500 px-6 py-3.5 text-sm font-semibold text-navy-900 shadow-sm transition-all duration-200 hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-xs sm:text-sm font-semibold text-navy-900 shadow-sm transition-all duration-200 hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-navy {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-navy-800 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-navy-800 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-navy-700 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-outline-light {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/60;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white transition-all duration-200 hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/60;
   }
 
   .form-input {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slateink placeholder:text-slate-400 transition-colors focus:border-navy-800 focus:outline-none focus:ring-2 focus:ring-navy-800/15;
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slateink placeholder:text-slate-400 transition-colors focus:border-navy-800 focus:outline-none focus:ring-2 focus:ring-navy-800/15;
   }
 
   .form-label {
-    @apply mb-1.5 block text-sm font-semibold text-navy-800;
+    @apply mb-1 block text-xs sm:text-[13px] font-semibold text-navy-800;
   }
 }

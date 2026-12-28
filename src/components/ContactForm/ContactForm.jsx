@@ -107,11 +107,11 @@ export default function ContactForm() {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-elevated">
-      <h2 className="font-display text-2xl font-bold text-navy-800 mb-2">
+    <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-elevated">
+      <h2 className="font-display text-lg sm:text-xl font-bold text-navy-800 mb-1.5">
         Send Us a Message
       </h2>
-      <p className="text-sm text-slate-600 mb-6">
+      <p className="text-xs sm:text-sm text-slate-600 mb-5">
         Have a general question, feedback, or relocation enquiry? Complete the form
         below and our team will respond promptly.
       </p>

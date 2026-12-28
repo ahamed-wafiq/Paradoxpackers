@@ -45,7 +45,7 @@ export const SERVICES_LIST = [
     title: 'Local Shifting',
     categoryLabel: 'Intra-City & MMR',
     shortDescription: 'Relocation services between nearby locations.',
-    details: 'Quick local moves across Mira-Bhayander, Dahisar, Thane & MMR.',
+    details: 'Quick local moves across Bhayander, Mira Road, Dahisar, Borivali & Mumbai.',
     highlights: [
       'Society-friendly closed moving trucks',
       'Same-day local shifting options',
@@ -98,7 +98,7 @@ export const SERVICES_LIST = [
     highlights: [
       'Blanket & stretch-wrap coverage',
       'Single-item or partial moves',
-      'Door-to-door MMR delivery',
+      'Door-to-door Mumbai delivery',
     ],
     defaultQuoteServices: ['Packing', 'Loading', 'Transportation', 'Unloading'],
     image: furnitureTransportImg,

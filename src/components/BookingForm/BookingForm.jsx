@@ -20,7 +20,7 @@ import {
 import { submitBooking } from '../../services/api';
 import { BUSINESS_CONFIG, getWhatsAppHref, getPhoneHref } from '../../config/business';
 
-export const PROPERTY_TYPES = ['1 BHK', '2 BHK', '3 BHK', '4 BHK', 'Office', 'Other'];
+export const PROPERTY_TYPES = ['1 RK', '1 BHK', '2 BHK', '3 BHK', '4 BHK', 'Office', 'Other'];
 export const SERVICE_OPTIONS = [
   'Packing',
   'Loading',
@@ -353,11 +353,11 @@ export default function BookingForm({ preselectedServices = null }) {
       noValidate
       className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-elevated"
     >
-      <div className="mb-6">
-        <h3 className="font-display text-2xl font-bold text-navy-800">
+      <div className="mb-5">
+        <h3 className="font-display text-lg sm:text-xl font-bold text-navy-800">
           Get Your Free Relocation Quote
         </h3>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="text-xs text-slate-600 mt-1">
           Fill in your moving details below. Required fields are marked with{' '}
           <span className="text-red-600">*</span>.
         </p>
@@ -463,7 +463,7 @@ export default function BookingForm({ preselectedServices = null }) {
             <input
               id="booking-pickup"
               type="text"
-              placeholder="e.g. Mira Road East"
+              placeholder="e.g. Mira Road"
               className={`form-input pl-10 ${
                 errors.pickupLocation ? 'border-red-500 focus:border-red-500' : ''
               }`}
@@ -486,7 +486,7 @@ export default function BookingForm({ preselectedServices = null }) {
             <input
               id="booking-drop"
               type="text"
-              placeholder="e.g. Thane West"
+              placeholder="e.g. Borivali"
               className={`form-input pl-10 ${
                 errors.dropLocation ? 'border-red-500 focus:border-red-500' : ''
               }`}

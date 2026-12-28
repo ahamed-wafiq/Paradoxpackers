@@ -2,9 +2,9 @@ import HomeClient from '../components/HomeClient';
 
 export const metadata = {
   title:
-    'Paradox Packers and Movers | Home & Office Relocation in Mira-Bhayander, Dahisar & Thane',
+    'Paradox Packers and Movers | Home & Office Relocation Across Mumbai',
   description:
-    'Paradox Packers and Movers offers safe household shifting, office relocation, packing, loading, and furniture transportation across Mira-Bhayander, Dahisar, Thane, and nearby MMR areas.',
+    'Paradox Packers and Movers offers safe household shifting, office relocation, packing, loading, and furniture transportation across Bhayander, Mira Road, Dahisar, Borivali, and all over Mumbai.',
   alternates: {
     canonical: '/',
   },

@@ -64,7 +64,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 w-full">
       {/* Top Contact Bar */}
       <div className="bg-navy-900 text-slate-200 border-b border-white/10">
-        <div className="container-shell flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 py-2 text-xs sm:text-[13px]">
+        <div className="container-shell flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 py-1.5 text-[11px] sm:text-xs">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <a
               href={getPhoneHref()}
@@ -112,19 +112,19 @@ export default function Navbar() {
           scrolled ? 'shadow-md border-b border-slate-200/80' : 'border-b border-slate-200'
         }`}
       >
-        <div className="container-shell flex h-16 lg:h-[74px] items-center justify-between gap-4">
+        <div className="container-shell flex h-14 lg:h-16 items-center justify-between gap-4">
           <Link
             href="/"
-            className="flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-md"
+            className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-md"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-navy-800 text-amber-400 shadow-sm shrink-0">
-              <PackageCheck className="h-6 w-6" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy-800 text-amber-400 shadow-sm shrink-0">
+              <PackageCheck className="h-5 w-5" />
             </span>
             <div className="leading-tight">
-              <span className="block font-display text-sm sm:text-base font-bold tracking-tight text-navy-800">
+              <span className="block font-display text-xs sm:text-sm font-bold tracking-tight text-navy-800">
                 {BUSINESS_CONFIG.shortName}
               </span>
-              <span className="hidden sm:block text-[11px] font-medium text-slate-500">
+              <span className="hidden sm:block text-[10px] font-medium text-slate-500">
                 Home &amp; Office Relocation
               </span>
             </div>
@@ -137,7 +137,7 @@ export default function Navbar() {
                 <Link
                   key={item.to}
                   href={item.to}
-                  className={`px-3.5 py-2 rounded-md text-sm font-semibold transition-colors ${
+                  className={`px-3 py-1.5 rounded-md text-xs sm:text-[13px] font-semibold transition-colors ${
                     isActive
                       ? 'text-navy-800 bg-surface'
                       : 'text-slate-600 hover:text-navy-800 hover:bg-slate-50'
@@ -153,10 +153,10 @@ export default function Navbar() {
             <button
               type="button"
               onClick={handleBookNow}
-              className="hidden sm:inline-flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-semibold text-navy-900 shadow-sm transition-all hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-4 py-2 text-xs sm:text-[13px] font-semibold text-navy-900 shadow-sm transition-all hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
             >
               <span>Book Now</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-3.5 w-3.5" />
             </button>
 
             <button
