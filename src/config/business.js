@@ -16,7 +16,7 @@ export const BUSINESS_CONFIG = {
   contact: {
     phone: '+91 83698 76686',
     email: 'paradoxpackersandmovers@gmail.com',
-    whatsapp: '[INSERT WHATSAPP NUMBER]', // Recommended format when configured: 918369876686
+    whatsapp: '918369876686',
 
     // Paste your Google Business Profile / Google Review URL below
     googleBusinessProfileUrl: '',
