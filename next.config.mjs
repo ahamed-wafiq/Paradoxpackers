@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    cpus: 1,
+    webpackMemoryOptimizations: true,
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
   },
