@@ -1,6 +1,6 @@
-# Deploying ParadoxPackers on cPanel Shared Hosting (HostMarket Setup Node.js App)
+# Deploying ParadoxPackers on cPanel Shared Hosting (HostMarket Setup Node.js App + MySQL)
 
-This guide explains how to deploy **Paradox Packers and Movers** as a **single Next.js Node.js application** on HostMarket (or any cPanel hosting) using **Setup Node.js App** and **MongoDB Atlas**.
+This guide explains how to deploy **Paradox Packers and Movers** as a **single Next.js Node.js application** on HostMarket (or any CloudLinux cPanel hosting) using **Setup Node.js App** and **cPanel MySQL® Databases**.
 
 There is no separate Express backend to deploy—both the website and `/api/*` endpoints run inside one Node.js process via **`server.js`**.
 
@@ -20,7 +20,11 @@ Configure these in cPanel → **Setup Node.js App** → **Environment Variables*
 | Variable | Required | Description / Example |
 | --- | --- | --- |
 | `NODE_ENV` | Yes | Set to `production` |
-| `MONGODB_URI` | Yes | Your MongoDB Atlas connection string (`mongodb+srv://...`) |
+| `MYSQL_HOST` | Yes | Usually `localhost` on cPanel (verify with HostMarket database host details) |
+| `MYSQL_PORT` | Yes | `3306` |
+| `MYSQL_DATABASE` | Yes | `paradox879_paradox_packers` |
+| `MYSQL_USER` | Yes | `paradox879_paradox_app` |
+| `MYSQL_PASSWORD` | Yes | Password for `paradox879_paradox_app` |
 | `OWNER_EMAIL` | Optional | Business email where booking & contact alerts are sent |
 | `SMTP_HOST` | Optional | SMTP host, e.g. `smtp.gmail.com` or your cPanel mail server |
 | `SMTP_PORT` | Optional | `587` (STARTTLS) or `465` (SSL) |
@@ -40,23 +44,39 @@ Configure these in cPanel → **Setup Node.js App** → **Environment Variables*
 ## 3. GitHub Deployment Instructions
 
 1. In cPanel, open **Git™ Version Control** (or connect via **Terminal** / SSH).
-2. Click **Create**, set **Clone URL** to your GitHub repository URL (`https://github.com/ahamed-wafiq/Paradoxpackers.git`).
+2. Click **Create**, set **Clone URL** to `https://github.com/ahamed-wafiq/Paradoxpackers.git`.
 3. Set **Repository Path** to a folder **outside** `public_html` (recommended so `.env` and source files are never directly exposed as static files), for example:
    - `/home/<cpanel-username>/paradoxpackers`
 4. Click **Create** to clone the `main` branch.
 
-*(Alternatively, upload the repository ZIP to `/home/<cpanel-username>/paradoxpackers` via cPanel File Manager, excluding `node_modules` and `.next`.)*
+---
+
+## 4. cPanel MySQL® Database & Schema Setup
+
+1. In cPanel → **Databases** → **MySQL® Databases**:
+   - Ensure database `paradox879_paradox_packers` exists.
+   - Ensure user `paradox879_paradox_app` exists and is added to `paradox879_paradox_packers` with **ALL PRIVILEGES**.
+   - Note the MySQL host shown in cPanel (typically `localhost`).
+2. Create the required tables (`bookings` and `contacts`) using **either** method:
+   - **Option A (Node.js script via cPanel Terminal, after `npm ci`):**
+     ```bash
+     source /home/<cpanel-username>/nodevenv/paradoxpackers/20/bin/activate
+     cd /home/<cpanel-username>/paradoxpackers
+     npm run db:init
+     ```
+   - **Option B (phpMyAdmin):**
+     Open cPanel → **phpMyAdmin**, select `paradox879_paradox_packers`, open the **Import** or **SQL** tab, and run the contents of `database/schema.sql`.
 
 ---
 
-## 4. cPanel Application Root & URL Configuration
+## 5. cPanel Application Root & URL Configuration
 
 Open cPanel → **Software** → **Setup Node.js App** → **Create Application** and configure:
 
 - **Node.js version:** `20.x` (or `22.x`)
 - **Application mode:** `Production`
 - **Application root:** `paradoxpackers` (relative to `/home/<cpanel-username>/`, matching the folder where you cloned the repo)
-- **Application URL:** Select your domain (e.g., `yourdomain.com` and leave the URI path blank `/` so it serves at the root domain)
+- **Application URL:** Select your domain (leave the URI path blank `/` so it serves at the root domain)
 - **Application startup file:** `server.js`
 - **Passenger log file (optional):** `/home/<cpanel-username>/logs/paradoxpackers.log`
 
@@ -66,28 +86,23 @@ Click **Create**.
 
 ---
 
-## 5. Dependency Installation Commands
+## 6. Dependency Installation Commands
 
 In cPanel **Setup Node.js App**:
-1. Click **Stop App** (recommended before installing/building on shared hosting to save RAM).
-2. Click **Run NPM Install** inside the Setup Node.js App UI (this reads root `package.json` and installs all frontend + integrated API dependencies—no `npm --prefix server` needed).
-
-Or via cPanel **Terminal** / SSH using the virtual environment activation command shown at the top of Setup Node.js App:
-```bash
-source /home/<cpanel-username>/nodevenv/paradoxpackers/20/bin/activate
-cd /home/<cpanel-username>/paradoxpackers
-npm install --omit=dev
-```
-*(If your build requires `devDependencies` like `tailwindcss`, `postcss`, and `autoprefixer`—which Next.js CSS build needs—run full `npm install` instead of `--omit=dev`!)*
-```bash
-npm install
-```
+1. Click **Stop App** before installing/building on shared hosting to save RAM.
+2. In cPanel **Terminal** / SSH using the virtual environment activation command shown at the top of Setup Node.js App:
+   ```bash
+   source /home/<cpanel-username>/nodevenv/paradoxpackers/20/bin/activate
+   cd /home/<cpanel-username>/paradoxpackers
+   npm ci
+   ```
+   *(Full `npm ci` / `npm install` is needed so `tailwindcss`, `postcss`, and `autoprefixer` are available for `npm run build`.)*
 
 ---
 
-## 6. Production Build Commands
+## 7. Production Build Commands
 
-Run the Next.js production build inside the activated Node.js environment:
+Run the CloudLinux-optimized single-worker Webpack production build (`experimental.cpus: 1` and `experimental.webpackMemoryOptimizations: true` are already configured in `next.config.mjs`):
 
 ```bash
 source /home/<cpanel-username>/nodevenv/paradoxpackers/20/bin/activate
@@ -95,67 +110,48 @@ cd /home/<cpanel-username>/paradoxpackers
 npm run build
 ```
 
-> **Note on shared hosting memory:** If cPanel's shared RAM limit causes `next build` to hit memory pressure, you can run `NODE_OPTIONS="--max-old-space-size=1536" npm run build` (or build `.next` locally on the same OS/arch—usually building directly in cPanel Terminal is best).
+> If CloudLinux RAM limits still constrain the build, run:
+> `NODE_OPTIONS="--max-old-space-size=1536" npm run build`
 
 ---
 
-## 7. Exact Startup File
+## 8. Exact Startup File & Application Restart
 
-- **Startup file:** `server.js` (in the Application Root `/home/<cpanel-username>/paradoxpackers/server.js`)
-- `package.json` also specifies `"main": "server.js"` and `"start": "node server.js"`.
-- `server.js` automatically detects `NODE_ENV !== 'development'` (production mode), loads `.env` if present without overriding cPanel's injected variables, and listens on `process.env.PORT`.
+- **Startup file:** `server.js` (in `/home/<cpanel-username>/paradoxpackers/server.js`)
+- `package.json` sets `"main": "server.js"` and `"start": "node server.js"`.
 
----
-
-## 8. Application Restart Instructions
-
-After completing `npm install` and `npm run build`, and saving all **Environment Variables** in Setup Node.js App:
+After completing `npm ci`, `npm run db:init`, `npm run build`, and saving all **Environment Variables** in Setup Node.js App:
 
 1. Return to cPanel → **Setup Node.js App**.
-2. Click **Start App** (or **Restart** if already running).
-3. Verify the live site and API:
+2. Click **Start App** (or **Restart**).
+3. Verify the live site and database:
    - Visit `https://yourdomain.com`
    - Visit `https://yourdomain.com/api/health` — confirm JSON returns `"status":"ok"` and `"database":"connected"`.
 
-*(Via SSH/Terminal, you can also trigger a Passenger restart by running `mkdir -p tmp && touch tmp/restart.txt` inside the application root.)*
+*(Via Terminal, you can also trigger a Passenger restart with `mkdir -p tmp && touch tmp/restart.txt`.)*
 
 ---
 
-## 9. MongoDB Atlas Configuration
-
-Shared cPanel hosting normally does not run local MongoDB, so use **MongoDB Atlas** (Free M0 tier works well):
-
-1. Create a cluster in [MongoDB Atlas](https://www.mongodb.com/atlas).
-2. Under **Database Access**, create a database user with **Read and write to any database** (avoid special characters like `@` or `:` in the password, or URL-encode them).
-3. Under **Network Access**:
-   - Add your cPanel server's outbound IP address, **or** allow `0.0.0.0/0` if HostMarket uses dynamic outbound IPs (protected by your strong database username/password).
-4. Click **Connect** → **Drivers** → copy the Node.js SRV connection string:
-   ```text
-   mongodb+srv://<username>:<password>@<cluster-url>/paradox_packers?retryWrites=true&w=majority
-   ```
-5. Paste this value into `MONGODB_URI` in cPanel **Environment Variables** and restart the app.
-
----
-
-## 10. SSL and Domain Configuration
+## 9. SSL and Domain Configuration
 
 1. Point your domain's DNS (`A` record / nameservers) to your HostMarket cPanel server.
-2. In cPanel → **SSL/TLS Status**, select your domain (and `www` subdomain) and click **Run AutoSSL** to install a free Let's Encrypt / Sectigo SSL certificate.
+2. In cPanel → **SSL/TLS Status**, select your domain (and `www` subdomain) and click **Run AutoSSL**.
 3. In cPanel → **Domains**, ensure **Force HTTPS Redirect** is enabled.
 4. Update `siteUrl` in `src/config/business.js` from `https://paradoxpackers.example.com` to `https://yourdomain.com` so canonical URLs, JSON-LD, `sitemap.xml`, and `robots.txt` match your live domain.
 
 ---
 
-## 11. Future GitHub Update Workflow
+## 10. Future GitHub Update Workflow
 
 Whenever you push new changes to GitHub:
 
-1. Open cPanel → **Git™ Version Control** → **Manage** → **Pull or Deploy** → click **Update from Remote** (or run `git pull origin main` in cPanel Terminal inside `/home/<cpanel-username>/paradoxpackers`).
-2. Open cPanel Terminal, activate the Node environment, and run:
+1. Open cPanel → **Git™ Version Control** → **Manage** → **Pull or Deploy** → click **Update from Remote** (or run `git pull origin main` in cPanel Terminal).
+2. In cPanel Terminal, activate the Node environment and run:
    ```bash
    source /home/<cpanel-username>/nodevenv/paradoxpackers/20/bin/activate
    cd /home/<cpanel-username>/paradoxpackers
-   npm install
+   npm ci
+   npm run db:init
    npm run build
    ```
 3. In cPanel → **Setup Node.js App**, click **Restart**.

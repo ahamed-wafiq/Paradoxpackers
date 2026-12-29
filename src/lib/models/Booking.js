@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { query } from '../db.js';
 
 export const PROPERTY_TYPES = ['1 RK', '1 BHK', '2 BHK', '3 BHK', '4 BHK', 'Office', 'Other'];
 export const SERVICE_OPTIONS = [
@@ -10,77 +10,76 @@ export const SERVICE_OPTIONS = [
 ];
 export const BOOKING_STATUSES = ['pending', 'contacted', 'quoted', 'confirmed', 'cancelled'];
 
-const bookingSchema = new mongoose.Schema({
-  bookingId: {
-    type: String,
-    required: true,
-    unique: true,
-    index: true,
-  },
-  name: {
-    type: String,
-    required: true,
-    trim: true,
-    maxlength: 120,
-  },
-  phone: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-  email: {
-    type: String,
-    trim: true,
-    lowercase: true,
-    default: '',
-  },
-  pickupLocation: {
-    type: String,
-    required: true,
-    trim: true,
-    maxlength: 200,
-  },
-  dropLocation: {
-    type: String,
-    required: true,
-    trim: true,
-    maxlength: 200,
-  },
-  propertyType: {
-    type: String,
-    required: true,
-    enum: PROPERTY_TYPES,
-  },
-  movingDate: {
-    type: Date,
-    required: true,
-  },
-  services: {
-    type: [String],
-    required: true,
-    enum: SERVICE_OPTIONS,
-    validate: {
-      validator: (arr) => Array.isArray(arr) && arr.length > 0,
-      message: 'At least one service must be selected.',
-    },
-  },
-  message: {
-    type: String,
-    trim: true,
-    maxlength: 1000,
-    default: '',
-  },
-  status: {
-    type: String,
-    enum: BOOKING_STATUSES,
-    default: 'pending',
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
-});
+export async function bookingExists(bookingId) {
+  const rows = await query(
+    'SELECT 1 AS found FROM bookings WHERE booking_id = ? LIMIT 1',
+    [bookingId]
+  );
+  return Array.isArray(rows) && rows.length > 0;
+}
 
-const Booking = mongoose.models.Booking || mongoose.model('Booking', bookingSchema);
+export async function createBooking({
+  bookingId,
+  name,
+  phone,
+  email = '',
+  pickupLocation,
+  dropLocation,
+  propertyType,
+  movingDate,
+  services,
+  message = '',
+  status = 'pending',
+}) {
+  const movingDateSql =
+    movingDate instanceof Date
+      ? movingDate.toISOString().slice(0, 10)
+      : String(movingDate).slice(0, 10);
+  const servicesJson = JSON.stringify(services);
+  const createdAt = new Date();
 
-export default Booking;
+  const result = await query(
+    `INSERT INTO bookings (
+      booking_id,
+      name,
+      phone,
+      email,
+      pickup_location,
+      drop_location,
+      property_type,
+      moving_date,
+      services,
+      message,
+      status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      bookingId,
+      name,
+      phone,
+      String(email || '').toLowerCase(),
+      pickupLocation,
+      dropLocation,
+      propertyType,
+      movingDateSql,
+      servicesJson,
+      message || '',
+      status,
+    ]
+  );
+
+  return {
+    id: result?.insertId ?? null,
+    bookingId,
+    name,
+    phone,
+    email: String(email || '').toLowerCase(),
+    pickupLocation,
+    dropLocation,
+    propertyType,
+    movingDate: new Date(`${movingDateSql}T00:00:00.000Z`),
+    services,
+    message: message || '',
+    status,
+    createdAt,
+  };
+}

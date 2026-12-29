@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server.js';
 
 const globalForRateLimit = globalThis;
 
@@ -9,8 +9,8 @@ if (!globalForRateLimit.__paradoxRateLimitStore) {
 const rateLimitStore = globalForRateLimit.__paradoxRateLimitStore;
 
 /**
- * Recursively strip MongoDB operator keys ($-prefixed or containing dots)
- * and neutralize HTML angle brackets / control characters in string values.
+ * Recursively sanitize incoming payload values:
+ * strips control characters and HTML angle brackets, and trims strings.
  */
 export function sanitizeValue(value) {
   if (typeof value === 'string') {
@@ -27,7 +27,7 @@ export function sanitizeValue(value) {
   if (value && typeof value === 'object') {
     const cleanObj = {};
     for (const [key, val] of Object.entries(value)) {
-      if (key.startsWith('$') || key.includes('.')) {
+      if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
         continue;
       }
       cleanObj[key] = sanitizeValue(val);
@@ -65,7 +65,6 @@ export function checkRateLimit(
   const ip = getClientIp(request);
   const storeKey = `${keyPrefix}:${ip}`;
 
-  // Prune expired records opportunistically so memory stays bounded
   if (rateLimitStore.size > 2000) {
     for (const [k, entry] of rateLimitStore.entries()) {
       if (entry.resetAt <= now) {
@@ -146,6 +145,17 @@ export function normalizeIndianPhone(raw) {
   return `+91${digits}`;
 }
 
+const MYSQL_CONNECTION_ERROR_CODES = new Set([
+  'DB_UNAVAILABLE',
+  'ECONNREFUSED',
+  'ENOTFOUND',
+  'ETIMEDOUT',
+  'EHOSTUNREACH',
+  'PROTOCOL_CONNECTION_LOST',
+  'ER_ACCESS_DENIED_ERROR',
+  'ER_BAD_DB_ERROR',
+]);
+
 export function handleApiError(error) {
   if (error?.status) {
     return NextResponse.json(
@@ -154,25 +164,42 @@ export function handleApiError(error) {
     );
   }
 
-  if (error?.name === 'ValidationError') {
-    const details = Object.values(error.errors).map((e) => e.message);
-    return NextResponse.json(
-      {
-        success: false,
-        message: 'Validation failed.',
-        errors: details,
-      },
-      { status: 400 }
-    );
-  }
-
-  if (error?.code === 11000) {
+  // MySQL duplicate unique key (ER_DUP_ENTRY / errno 1062)
+  if (error?.code === 'ER_DUP_ENTRY' || error?.errno === 1062) {
     return NextResponse.json(
       {
         success: false,
         message: 'Duplicate record conflict. Please try submitting again.',
       },
       { status: 409 }
+    );
+  }
+
+  // MySQL invalid data / field length errors
+  if (
+    error?.code === 'ER_DATA_TOO_LONG' ||
+    error?.code === 'ER_TRUNCATED_WRONG_VALUE' ||
+    error?.code === 'ER_TRUNCATED_WRONG_VALUE_FOR_FIELD'
+  ) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: 'One or more submitted fields have invalid format or length.',
+      },
+      { status: 400 }
+    );
+  }
+
+  // MySQL connectivity / configuration errors
+  if (MYSQL_CONNECTION_ERROR_CODES.has(error?.code)) {
+    return NextResponse.json(
+      {
+        success: false,
+        code: 'DB_UNAVAILABLE',
+        message:
+          'Online database is currently unavailable. Please contact us directly via WhatsApp or phone.',
+      },
+      { status: 503 }
     );
   }
 

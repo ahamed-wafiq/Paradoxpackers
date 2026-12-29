@@ -1,41 +1,27 @@
-import mongoose from 'mongoose';
+import { query } from '../db.js';
 
-const contactSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: true,
-    trim: true,
-    maxlength: 120,
-  },
-  phone: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-  email: {
-    type: String,
-    required: true,
-    trim: true,
-    lowercase: true,
-  },
-  subject: {
-    type: String,
-    required: true,
-    trim: true,
-    maxlength: 180,
-  },
-  message: {
-    type: String,
-    required: true,
-    trim: true,
-    maxlength: 2000,
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
-});
+export async function createContact({ name, phone, email, subject, message }) {
+  const normalizedEmail = String(email || '').toLowerCase();
+  const createdAt = new Date();
 
-const Contact = mongoose.models.Contact || mongoose.model('Contact', contactSchema);
+  const result = await query(
+    `INSERT INTO contacts (
+      name,
+      phone,
+      email,
+      subject,
+      message
+    ) VALUES (?, ?, ?, ?, ?)`,
+    [name, phone, normalizedEmail, subject, message]
+  );
 
-export default Contact;
+  return {
+    id: result?.insertId ?? null,
+    name,
+    phone,
+    email: normalizedEmail,
+    subject,
+    message,
+    createdAt,
+  };
+}

@@ -1,9 +1,14 @@
 import crypto from 'node:crypto';
-import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server.js';
 import { z } from 'zod';
-import Booking, { PROPERTY_TYPES, SERVICE_OPTIONS } from '../../../lib/models/Booking';
-import { connectDB, isDatabaseConnected } from '../../../lib/db';
-import { sendBookingEmails } from '../../../lib/mailer';
+import {
+  bookingExists,
+  createBooking,
+  PROPERTY_TYPES,
+  SERVICE_OPTIONS,
+} from '../../../lib/models/Booking.js';
+import { connectDB, isDatabaseConnected } from '../../../lib/db.js';
+import { sendBookingEmails } from '../../../lib/mailer.js';
 import {
   checkRateLimit,
   readJsonBodyWithLimit,
@@ -11,7 +16,7 @@ import {
   indianMobileRegex,
   normalizeIndianPhone,
   handleApiError,
-} from '../../../lib/security';
+} from '../../../lib/security.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -120,8 +125,8 @@ export async function POST(request) {
       );
     }
 
-    await connectDB();
-    if (!isDatabaseConnected()) {
+    const dbReady = await connectDB();
+    if (!dbReady || !isDatabaseConnected()) {
       return NextResponse.json(
         {
           success: false,
@@ -134,11 +139,11 @@ export async function POST(request) {
     }
 
     let bookingId = generateBookingId();
-    while (await Booking.exists({ bookingId })) {
+    while (await bookingExists(bookingId)) {
       bookingId = generateBookingId();
     }
 
-    const booking = await Booking.create({
+    const booking = await createBooking({
       bookingId,
       name: parsed.data.name,
       phone: parsed.data.phone,

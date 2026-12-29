@@ -1,8 +1,8 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server.js';
 import { z } from 'zod';
-import Contact from '../../../lib/models/Contact';
-import { connectDB, isDatabaseConnected } from '../../../lib/db';
-import { sendContactEmail } from '../../../lib/mailer';
+import { createContact } from '../../../lib/models/Contact.js';
+import { connectDB, isDatabaseConnected } from '../../../lib/db.js';
+import { sendContactEmail } from '../../../lib/mailer.js';
 import {
   checkRateLimit,
   readJsonBodyWithLimit,
@@ -10,7 +10,7 @@ import {
   indianMobileRegex,
   normalizeIndianPhone,
   handleApiError,
-} from '../../../lib/security';
+} from '../../../lib/security.js';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,8 +74,8 @@ export async function POST(request) {
       );
     }
 
-    await connectDB();
-    if (!isDatabaseConnected()) {
+    const dbReady = await connectDB();
+    if (!dbReady || !isDatabaseConnected()) {
       return NextResponse.json(
         {
           success: false,
@@ -87,7 +87,7 @@ export async function POST(request) {
       );
     }
 
-    const contact = await Contact.create({
+    const contact = await createContact({
       name: parsed.data.name,
       phone: parsed.data.phone,
       email: parsed.data.email,
@@ -103,7 +103,7 @@ export async function POST(request) {
         message: 'Your message has been received. Our team will get back to you shortly.',
         emailStatus,
         data: {
-          id: contact._id,
+          id: contact.id,
           createdAt: contact.createdAt,
         },
       },

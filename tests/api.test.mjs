@@ -1,0 +1,330 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, it } from 'node:test';
+import { setPoolForTesting } from '../src/lib/db.js';
+import { GET as getHealth } from '../src/app/api/health/route.js';
+import { POST as postBooking } from '../src/app/api/bookings/route.js';
+import { POST as postContact } from '../src/app/api/contact/route.js';
+
+function createMockPool({ executeImpl, queryImpl } = {}) {
+  const executed = [];
+  return {
+    executed,
+    async query(sql, params) {
+      if (queryImpl) return queryImpl(sql, params);
+      return [[{ 1: 1 }], []];
+    },
+    async execute(sql, params) {
+      executed.push({ sql, params });
+      if (executeImpl) return executeImpl(sql, params);
+      return [{ insertId: 1, affectedRows: 1 }, []];
+    },
+    async end() {},
+  };
+}
+
+function makeJsonRequest(url, body, ip = '10.0.0.1') {
+  return new Request(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-forwarded-for': ip,
+    },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
+}
+
+function getFutureDateIso(daysAhead = 7) {
+  return new Date(Date.now() + daysAhead * 86400000).toISOString().slice(0, 10);
+}
+
+describe('ParadoxPackers MySQL API Routes', () => {
+  const originalEnv = { ...process.env };
+
+  beforeEach(() => {
+    setPoolForTesting(null);
+  });
+
+  afterEach(() => {
+    setPoolForTesting(null);
+    process.env = { ...originalEnv };
+  });
+
+  it('SQL schema file defines idempotent bookings and contacts tables', () => {
+    const schemaPath = path.resolve(process.cwd(), 'database', 'schema.sql');
+    const sql = fs.readFileSync(schemaPath, 'utf8');
+    assert.match(sql, /CREATE TABLE IF NOT EXISTS bookings/i);
+    assert.match(sql, /CREATE TABLE IF NOT EXISTS contacts/i);
+    assert.match(sql, /'1 RK'/);
+    assert.match(sql, /UNIQUE KEY uq_bookings_booking_id/i);
+  });
+
+  it('GET /api/health reports disconnected when MySQL env is not configured', async () => {
+    delete process.env.MYSQL_HOST;
+    delete process.env.MYSQL_DATABASE;
+    delete process.env.MYSQL_USER;
+
+    const res = await getHealth(
+      new Request('http://localhost/api/health', {
+        headers: { 'x-forwarded-for': '10.0.0.2' },
+      })
+    );
+    const data = await res.json();
+
+    assert.equal(res.status, 200);
+    assert.equal(data.status, 'ok');
+    assert.equal(data.database, 'disconnected');
+    assert.ok(data.databaseError);
+  });
+
+  it('GET /api/health reports connected when MySQL pool responds', async () => {
+    setPoolForTesting(createMockPool());
+
+    const res = await getHealth(
+      new Request('http://localhost/api/health', {
+        headers: { 'x-forwarded-for': '10.0.0.3' },
+      })
+    );
+    const data = await res.json();
+
+    assert.equal(res.status, 200);
+    assert.equal(data.database, 'connected');
+    assert.equal(data.databaseError, null);
+  });
+
+  it('POST /api/bookings creates a booking using parameterized SQL queries', async () => {
+    const mockPool = createMockPool({
+      executeImpl: async (sql) => {
+        if (sql.startsWith('SELECT 1')) return [[], []];
+        return [{ insertId: 42, affectedRows: 1 }, []];
+      },
+    });
+    setPoolForTesting(mockPool);
+
+    const res = await postBooking(
+      makeJsonRequest(
+        'http://localhost/api/bookings',
+        {
+          name: "Aarav <script>Patel</script> O'Reilly",
+          phone: '8369876686',
+          email: 'customer@example.com',
+          pickupLocation: 'Bhayander',
+          dropLocation: 'Borivali',
+          propertyType: '1 RK',
+          movingDate: getFutureDateIso(5),
+          services: ['Packing', 'Transportation'],
+          message: "Call before arrival'; DROP TABLE bookings; --",
+        },
+        '10.0.0.4'
+      )
+    );
+    const body = await res.json();
+
+    assert.equal(res.status, 201);
+    assert.equal(body.success, true);
+    assert.match(body.bookingId, /^PPM-\d{8}-[A-F0-9]{6}$/);
+    assert.equal(body.data.propertyType, '1 RK');
+    assert.deepEqual(body.data.services, ['Packing', 'Transportation']);
+
+    assert.equal(mockPool.executed.length, 2);
+    assert.match(mockPool.executed[0].sql, /SELECT 1 AS found FROM bookings WHERE booking_id = \?/);
+    assert.match(mockPool.executed[1].sql, /INSERT INTO bookings/);
+
+    const insertParams = mockPool.executed[1].params;
+    assert.equal(insertParams[1], "Aarav scriptPatel/script O'Reilly");
+    assert.equal(insertParams[2], '+918369876686');
+    assert.equal(insertParams[6], '1 RK');
+    assert.equal(insertParams[8], JSON.stringify(['Packing', 'Transportation']));
+    assert.equal(insertParams[9], "Call before arrival'; DROP TABLE bookings; --");
+  });
+
+  it('POST /api/bookings rejects invalid phone, past date, and empty services with 400', async () => {
+    setPoolForTesting(createMockPool());
+
+    const res = await postBooking(
+      makeJsonRequest(
+        'http://localhost/api/bookings',
+        {
+          name: 'A',
+          phone: '12345',
+          pickupLocation: 'Mira Road',
+          dropLocation: 'Dahisar',
+          propertyType: '2 BHK',
+          movingDate: '2020-01-01',
+          services: [],
+        },
+        '10.0.0.5'
+      )
+    );
+    const body = await res.json();
+
+    assert.equal(res.status, 400);
+    assert.equal(body.success, false);
+    assert.ok(body.errors);
+    assert.ok(body.errors.name);
+    assert.ok(body.errors.phone);
+    assert.ok(body.errors.movingDate);
+    assert.ok(body.errors.services);
+  });
+
+  it('POST /api/bookings rejects invalid JSON (400) and >50KB payloads (413)', async () => {
+    setPoolForTesting(createMockPool());
+
+    const badJsonRes = await postBooking(
+      makeJsonRequest('http://localhost/api/bookings', '{invalid-json', '10.0.0.6')
+    );
+    assert.equal(badJsonRes.status, 400);
+
+    const bigRes = await postBooking(
+      makeJsonRequest(
+        'http://localhost/api/bookings',
+        { message: 'x'.repeat(60000) },
+        '10.0.0.7'
+      )
+    );
+    assert.equal(bigRes.status, 413);
+  });
+
+  it('POST /api/bookings returns 503 DB_UNAVAILABLE when MySQL is unreachable', async () => {
+    delete process.env.MYSQL_HOST;
+    delete process.env.MYSQL_DATABASE;
+    delete process.env.MYSQL_USER;
+
+    const res = await postBooking(
+      makeJsonRequest(
+        'http://localhost/api/bookings',
+        {
+          name: 'Riya Sharma',
+          phone: '9820123456',
+          pickupLocation: 'Mira Road',
+          dropLocation: 'Borivali',
+          propertyType: '2 BHK',
+          movingDate: getFutureDateIso(4),
+          services: ['Packing'],
+        },
+        '10.0.0.8'
+      )
+    );
+    const body = await res.json();
+
+    assert.equal(res.status, 503);
+    assert.equal(body.success, false);
+    assert.equal(body.code, 'DB_UNAVAILABLE');
+  });
+
+  it('POST /api/bookings returns 409 on MySQL duplicate key error (ER_DUP_ENTRY)', async () => {
+    const dupPool = createMockPool({
+      executeImpl: async (sql) => {
+        if (sql.startsWith('SELECT 1')) return [[], []];
+        const err = new Error('Duplicate entry');
+        err.code = 'ER_DUP_ENTRY';
+        err.errno = 1062;
+        throw err;
+      },
+    });
+    setPoolForTesting(dupPool);
+
+    const res = await postBooking(
+      makeJsonRequest(
+        'http://localhost/api/bookings',
+        {
+          name: 'Riya Sharma',
+          phone: '9820123456',
+          pickupLocation: 'Mira Road',
+          dropLocation: 'Borivali',
+          propertyType: '1 BHK',
+          movingDate: getFutureDateIso(4),
+          services: ['Loading'],
+        },
+        '10.0.0.9'
+      )
+    );
+    const body = await res.json();
+
+    assert.equal(res.status, 409);
+    assert.equal(body.success, false);
+  });
+
+  it('POST /api/contact creates a contact record using parameterized SQL queries', async () => {
+    const mockPool = createMockPool({
+      executeImpl: async () => [{ insertId: 19, affectedRows: 1 }, []],
+    });
+    setPoolForTesting(mockPool);
+
+    const res = await postContact(
+      makeJsonRequest(
+        'http://localhost/api/contact',
+        {
+          name: 'Priya Nair',
+          phone: '+91 9820123456',
+          email: 'Priya@Example.com',
+          subject: 'Office Shifting Enquiry',
+          message: 'Please share a quote for shifting from Dahisar to Borivali.',
+        },
+        '10.0.0.10'
+      )
+    );
+    const body = await res.json();
+
+    assert.equal(res.status, 201);
+    assert.equal(body.success, true);
+    assert.equal(body.data.id, 19);
+    assert.equal(mockPool.executed.length, 1);
+    assert.match(mockPool.executed[0].sql, /INSERT INTO contacts/);
+    assert.deepEqual(mockPool.executed[0].params, [
+      'Priya Nair',
+      '+919820123456',
+      'priya@example.com',
+      'Office Shifting Enquiry',
+      'Please share a quote for shifting from Dahisar to Borivali.',
+    ]);
+  });
+
+  it('POST /api/contact validates required fields (400) and handles DB connection errors (503)', async () => {
+    setPoolForTesting(createMockPool());
+
+    const invalidRes = await postContact(
+      makeJsonRequest(
+        'http://localhost/api/contact',
+        {
+          name: 'P',
+          phone: '123',
+          email: 'invalid',
+          subject: 'Hi',
+          message: 'short',
+        },
+        '10.0.0.11'
+      )
+    );
+    const invalidBody = await invalidRes.json();
+    assert.equal(invalidRes.status, 400);
+    assert.ok(invalidBody.errors.email);
+
+    const brokenPool = createMockPool({
+      executeImpl: async () => {
+        const err = new Error('connect ECONNREFUSED 127.0.0.1:3306');
+        err.code = 'ECONNREFUSED';
+        throw err;
+      },
+    });
+    setPoolForTesting(brokenPool);
+
+    const dbErrRes = await postContact(
+      makeJsonRequest(
+        'http://localhost/api/contact',
+        {
+          name: 'Priya Nair',
+          phone: '9820123456',
+          email: 'priya@example.com',
+          subject: 'Home Shifting',
+          message: 'Testing database failure error handling cleanly.',
+        },
+        '10.0.0.12'
+      )
+    );
+    const dbErrBody = await dbErrRes.json();
+    assert.equal(dbErrRes.status, 503);
+    assert.equal(dbErrBody.code, 'DB_UNAVAILABLE');
+  });
+});

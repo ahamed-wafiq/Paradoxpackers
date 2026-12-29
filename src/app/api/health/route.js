@@ -1,7 +1,7 @@
-import { NextResponse } from 'next/server';
-import { connectDB, isDatabaseConnected, getDatabaseError } from '../../../lib/db';
-import { isEmailConfigured } from '../../../lib/mailer';
-import { checkRateLimit } from '../../../lib/security';
+import { NextResponse } from 'next/server.js';
+import { connectDB, isDatabaseConnected, getDatabaseError } from '../../../lib/db.js';
+import { isEmailConfigured } from '../../../lib/mailer.js';
+import { checkRateLimit } from '../../../lib/security.js';
 
 export const dynamic = 'force-dynamic';
 

@@ -1,14 +1,14 @@
 # Paradox Packers and Movers — Single Node.js Next.js Application
 
-Complete full-stack website and online quote/booking platform for **Paradox Packers and Movers**, built as a **single Next.js 15 App Router Node.js application** with integrated API route handlers and MongoDB persistence—ready for cPanel shared hosting (Setup Node.js App) or any Node.js server.
+Complete full-stack website and online quote/booking platform for **Paradox Packers and Movers**, built as a **single Next.js 15 App Router Node.js application** with integrated API route handlers and **MySQL (`mysql2`)** persistence—ready for HostMarket cPanel shared hosting (Setup Node.js App).
 
 ---
 
 ## Tech Stack
 
-- **Framework & UI:** Next.js 15 (App Router), React 18, JavaScript, Tailwind CSS, Framer Motion, Lucide React
+- **Framework & UI:** Next.js 15 (`15.5.31`), React 18, JavaScript, Tailwind CSS `3.4`, Framer Motion, Lucide React
 - **Forms & Validation:** React Hook Form, Zod, React Hot Toast, EmailJS (optional fallback)
-- **Backend & Database (Integrated in Next.js):** Next.js App Router API Route Handlers (`src/app/api/*`), MongoDB + Mongoose (`src/lib/db.js`, `src/lib/models/*`), Nodemailer (`src/lib/mailer.js`), custom rate limiting, input sanitization, and security headers (`src/lib/security.js`, `next.config.mjs`)
+- **Backend & Database (Integrated in Next.js):** Next.js App Router API Route Handlers (`src/app/api/*`), MySQL via `mysql2` connection pool (`src/lib/db.js`, `src/lib/models/*`), SQL schema (`database/schema.sql`), Nodemailer (`src/lib/mailer.js`), rate limiting, input sanitization, and security headers (`src/lib/security.js`, `next.config.mjs`)
 
 ---
 
@@ -16,8 +16,12 @@ Complete full-stack website and online quote/booking platform for **Paradox Pack
 
 ```text
 client1/
+├── database/
+│   └── schema.sql                   # Idempotent MySQL table definitions
 ├── public/
 │   └── favicon.svg
+├── scripts/
+│   └── init-db.mjs                  # Repeatable MySQL schema initializer (npm run db:init)
 ├── src/
 │   ├── app/
 │   │   ├── api/
@@ -56,15 +60,17 @@ client1/
 │   │   └── services.js
 │   ├── lib/
 │   │   ├── models/
-│   │   │   ├── Booking.js
-│   │   │   └── Contact.js
-│   │   ├── db.js                    # Cached MongoDB/Mongoose connector
+│   │   │   ├── Booking.js           # Parameterized MySQL booking queries
+│   │   │   └── Contact.js           # Parameterized MySQL contact queries
+│   │   ├── db.js                    # Cached mysql2 connection pool
 │   │   ├── mailer.js                # Nodemailer SMTP helper
-│   │   └── security.js              # Sanitization, rate limit, payload cap
+│   │   └── security.js              # Sanitization, rate limit, payload cap, MySQL error mapping
 │   └── services/
 │       └── api.js                   # Same-origin /api/* fetch wrapper
+├── tests/
+│   └── api.test.mjs                 # API, validation, and DB error tests (npm test)
 ├── .env.example
-├── DEPLOYMENT_CPANEL.md             # cPanel Setup Node.js App guide
+├── DEPLOYMENT_CPANEL.md             # HostMarket cPanel Setup Node.js App + MySQL guide
 ├── next.config.mjs
 ├── package.json
 ├── server.js                        # Single-process cPanel Node.js startup file
@@ -92,22 +98,26 @@ Edit **`src/config/business.js`** to update all business details in one place:
 ### 1. Prerequisites
 
 - Node.js 20+ (LTS recommended; tested on Node.js 22)
-- MongoDB (local MongoDB Community Server or MongoDB Atlas URI)
+- MySQL 5.7+ / 8.0+ or MariaDB 10.3+
 
 ### 2. Install Dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
 ### 3. Configure Environment Variables
 
-Copy `.env.example` to `.env` (or `.env.local`):
+Copy `.env.example` to `.env` (or `.env.local`) and fill in your MySQL credentials:
 
 ```env
 NODE_ENV=development
 PORT=3001
-MONGODB_URI=mongodb://127.0.0.1:27017/paradox_packers
+MYSQL_HOST=127.0.0.1
+MYSQL_PORT=3306
+MYSQL_DATABASE=paradox879_paradox_packers
+MYSQL_USER=paradox879_paradox_app
+MYSQL_PASSWORD=your-mysql-password
 
 # Optional SMTP email notifications
 OWNER_EMAIL=owner@yourdomain.com
@@ -119,15 +129,18 @@ SMTP_PASS=your-app-password
 EMAIL_FROM="Paradox Packers and Movers <your-smtp-user@gmail.com>"
 ```
 
-### 4. Run Locally
+### 4. Initialize MySQL Tables
 
-Development mode:
+Run the repeatable schema initialization script:
+
 ```bash
-npm run dev
+npm run db:init
 ```
 
-Production build & single-process server:
+### 5. Run Tests, Build & Start
+
 ```bash
+npm test
 npm run build
 npm start
 ```
@@ -138,12 +151,12 @@ npm start
 
 ## API Endpoints
 
-- `GET /api/health` — Returns service health, MongoDB connection status, and email configuration status.
-- `POST /api/bookings` — Validates and saves a booking quote request to MongoDB, generates a unique `PPM-YYYYMMDD-XXXXXX` booking reference, and triggers SMTP notifications when configured.
-- `POST /api/contact` — Validates and saves a Contact Us enquiry to MongoDB and notifies the business owner when SMTP is configured.
+- `GET /api/health` — Returns service health, MySQL connection status, and email configuration status.
+- `POST /api/bookings` — Validates and saves a booking quote request to MySQL (`bookings`), generates a unique `PPM-YYYYMMDD-XXXXXX` booking reference, and triggers SMTP notifications when configured.
+- `POST /api/contact` — Validates and saves a Contact Us enquiry to MySQL (`contacts`) and notifies the business owner when SMTP is configured.
 
 ---
 
 ## cPanel Shared Hosting Deployment
 
-See **[DEPLOYMENT_CPANEL.md](./DEPLOYMENT_CPANEL.md)** for full step-by-step instructions for deploying this single Node.js application on HostMarket cPanel using **Setup Node.js App**.
+See **[DEPLOYMENT_CPANEL.md](./DEPLOYMENT_CPANEL.md)** for full step-by-step instructions for deploying this single Node.js application and MySQL database on HostMarket cPanel using **Setup Node.js App**.
