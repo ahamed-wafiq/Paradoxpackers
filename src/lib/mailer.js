@@ -1,9 +1,20 @@
 import nodemailer from 'nodemailer';
 
+const DEFAULT_GOOGLE_SCRIPT_TIMEOUT_MS = 8000;
+const MAX_REDIRECTS = 5;
+
+let customFetchForTesting = null;
+
+export function setFetchForTesting(fetchFn) {
+  customFetchForTesting = fetchFn || null;
+}
+
+const getFetch = () => customFetchForTesting || globalThis.fetch;
+
 /**
  * Check whether backend SMTP credentials are configured.
  */
-export const isEmailConfigured = () => {
+export const isSmtpConfigured = () => {
   return Boolean(
     process.env.SMTP_HOST?.trim() &&
       process.env.SMTP_USER?.trim() &&
@@ -11,8 +22,25 @@ export const isEmailConfigured = () => {
   );
 };
 
+/**
+ * Check whether Google Apps Script webhook notifications are configured.
+ */
+export const isGoogleScriptConfigured = () => {
+  return Boolean(
+    process.env.GOOGLE_SCRIPT_URL?.trim() &&
+      process.env.GOOGLE_SCRIPT_SECRET?.trim()
+  );
+};
+
+/**
+ * Check whether any server-side email notification channel is configured.
+ */
+export const isEmailConfigured = () => {
+  return isSmtpConfigured() || isGoogleScriptConfigured();
+};
+
 const createTransporter = () => {
-  if (!isEmailConfigured()) return null;
+  if (!isSmtpConfigured()) return null;
 
   const port = Number(process.env.SMTP_PORT) || 587;
   const secure = process.env.SMTP_SECURE === 'true' || port === 465;
@@ -36,19 +64,223 @@ const escapeHtml = (value = '') =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
+const formatMovingDateIso = (movingDate) => {
+  if (!movingDate) return '';
+  if (movingDate instanceof Date) {
+    return Number.isNaN(movingDate.getTime()) ? '' : movingDate.toISOString().slice(0, 10);
+  }
+  const str = String(movingDate).trim();
+  return str.length >= 10 ? str.slice(0, 10) : str;
+};
+
 /**
- * Send booking notifications:
- * 1) Acknowledgement email to the customer (if customer email provided)
- * 2) Lead alert email to the business owner (if OWNER_EMAIL configured)
+ * Send a notification payload to Google Apps Script Web App.
+ * Handles 301/302/303 ContentService redirects with GET follow-up, enforces a
+ * request timeout, and never logs or returns the webhook URL or secret token.
+ */
+export const sendGoogleAppsScriptNotification = async (type, data) => {
+  const configured = isGoogleScriptConfigured();
+  if (!configured) {
+    return {
+      configured: false,
+      sent: false,
+    };
+  }
+
+  const webhookUrl = process.env.GOOGLE_SCRIPT_URL.trim();
+  const secretToken = process.env.GOOGLE_SCRIPT_SECRET.trim();
+  const timeoutMs =
+    Number(process.env.GOOGLE_SCRIPT_TIMEOUT_MS) || DEFAULT_GOOGLE_SCRIPT_TIMEOUT_MS;
+  const fetchFn = getFetch();
+
+  if (typeof fetchFn !== 'function') {
+    console.error('[AppsScript] Fetch API is unavailable in this Node runtime.');
+    return {
+      configured: true,
+      sent: false,
+      error: 'Fetch API unavailable',
+    };
+  }
+
+  let parsedWebhookUrl;
+  try {
+    parsedWebhookUrl = new URL(webhookUrl);
+    if (parsedWebhookUrl.protocol !== 'https:' && parsedWebhookUrl.protocol !== 'http:') {
+      throw new Error('Invalid protocol');
+    }
+  } catch {
+    console.error('[AppsScript] GOOGLE_SCRIPT_URL is not a valid HTTP/HTTPS URL.');
+    return {
+      configured: true,
+      sent: false,
+      error: 'Invalid Google Apps Script URL configuration',
+    };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    let currentUrl = parsedWebhookUrl.toString();
+    let response = await fetchFn(currentUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/plain, */*',
+      },
+      body: JSON.stringify({
+        token: secretToken,
+        type,
+        data,
+      }),
+      redirect: 'manual',
+      signal: controller.signal,
+    });
+
+    // Google Apps Script Web Apps respond with 302 -> script.googleusercontent.com/macros/echo?...
+    // Follow 301/302/303 redirects via GET without re-sending the POST body or secret token.
+    let hops = 0;
+    while (
+      [301, 302, 303].includes(response.status) &&
+      hops < MAX_REDIRECTS
+    ) {
+      const location = response.headers?.get?.('location');
+      if (!location) break;
+
+      const resolvedRedirect = new URL(location, currentUrl);
+      if (
+        resolvedRedirect.protocol !== 'https:' &&
+        resolvedRedirect.protocol !== 'http:'
+      ) {
+        throw new Error('Unsupported redirect protocol');
+      }
+
+      currentUrl = resolvedRedirect.toString();
+      hops += 1;
+      response = await fetchFn(currentUrl, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json, text/plain, */*',
+        },
+        redirect: 'manual',
+        signal: controller.signal,
+      });
+    }
+
+    if (!response.ok) {
+      const reason = `Apps Script endpoint returned HTTP ${response.status}`;
+      console.error(`[AppsScript] Notification failed (${type}): ${reason}`);
+      return {
+        configured: true,
+        sent: false,
+        error: reason,
+      };
+    }
+
+    const bodyText = (await response.text()).trim();
+    if (/^<!doctype|^<html/i.test(bodyText)) {
+      const reason =
+        'Apps Script returned HTML instead of ContentService JSON/text (verify Web App access is set to Anyone).';
+      console.error(`[AppsScript] Notification failed (${type}): ${reason}`);
+      return {
+        configured: true,
+        sent: false,
+        error: reason,
+      };
+    }
+
+    if (bodyText) {
+      try {
+        const parsedJson = JSON.parse(bodyText);
+        if (
+          parsedJson &&
+          typeof parsedJson === 'object' &&
+          (parsedJson.success === false ||
+            parsedJson.ok === false ||
+            parsedJson.status === 'error')
+        ) {
+          const reason =
+            typeof parsedJson.message === 'string' && parsedJson.message.trim()
+              ? parsedJson.message.trim()
+              : typeof parsedJson.error === 'string' && parsedJson.error.trim()
+              ? parsedJson.error.trim()
+              : 'Apps Script rejected the notification request.';
+          console.error(`[AppsScript] Notification failed (${type}): ${reason}`);
+          return {
+            configured: true,
+            sent: false,
+            error: reason,
+          };
+        }
+      } catch {
+        // Non-JSON plain text ContentService responses (e.g., "OK") on HTTP 2xx are valid.
+      }
+    }
+
+    return {
+      configured: true,
+      sent: true,
+    };
+  } catch (error) {
+    const reason =
+      error?.name === 'AbortError'
+        ? `Apps Script request timed out after ${timeoutMs}ms`
+        : 'Apps Script network or request failure';
+    console.error(`[AppsScript] Notification failed (${type}): ${reason}`);
+    return {
+      configured: true,
+      sent: false,
+      error: reason,
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+/**
+ * Send booking notifications via Google Apps Script and/or SMTP:
+ * 1) Owner alert via Google Apps Script (when configured)
+ * 2) Customer acknowledgement & owner alert via SMTP (when configured)
  */
 export const sendBookingEmails = async (booking) => {
+  const smtpConfigured = isSmtpConfigured();
+  const appsScriptConfigured = isGoogleScriptConfigured();
+
   const result = {
-    configured: isEmailConfigured(),
+    configured: smtpConfigured || appsScriptConfigured,
     customerAckSent: false,
     ownerNotified: false,
+    appsScript: {
+      configured: appsScriptConfigured,
+      sent: false,
+    },
+    smtp: {
+      configured: smtpConfigured,
+      customerAckSent: false,
+      ownerNotified: false,
+    },
   };
 
-  if (!result.configured) {
+  if (appsScriptConfigured) {
+    const appsScriptResult = await sendGoogleAppsScriptNotification('booking', {
+      bookingId: booking.bookingId || '',
+      name: booking.name || '',
+      email: booking.email || '',
+      phone: booking.phone || '',
+      pickupLocation: booking.pickupLocation || '',
+      dropLocation: booking.dropLocation || '',
+      propertyType: booking.propertyType || '',
+      movingDate: formatMovingDateIso(booking.movingDate),
+      services: Array.isArray(booking.services) ? booking.services : [],
+      message: booking.message || '',
+    });
+    result.appsScript = appsScriptResult;
+    if (appsScriptResult.sent) {
+      result.ownerNotified = true;
+    }
+  }
+
+  if (!smtpConfigured) {
     return result;
   }
 
@@ -93,6 +325,7 @@ export const sendBookingEmails = async (booking) => {
         `,
       });
       result.customerAckSent = true;
+      result.smtp.customerAckSent = true;
     } catch (err) {
       console.error('[Mailer] Failed to send customer acknowledgement:', err.message);
     }
@@ -123,6 +356,7 @@ export const sendBookingEmails = async (booking) => {
         `,
       });
       result.ownerNotified = true;
+      result.smtp.ownerNotified = true;
     } catch (err) {
       console.error('[Mailer] Failed to notify owner:', err.message);
     }
@@ -132,16 +366,41 @@ export const sendBookingEmails = async (booking) => {
 };
 
 /**
- * Send contact enquiry notification to the business owner if SMTP & OWNER_EMAIL are configured.
+ * Send contact enquiry notification to the business owner via Google Apps Script and/or SMTP.
  */
 export const sendContactEmail = async (contact) => {
+  const smtpConfigured = isSmtpConfigured();
+  const appsScriptConfigured = isGoogleScriptConfigured();
+
   const result = {
-    configured: isEmailConfigured(),
+    configured: smtpConfigured || appsScriptConfigured,
     ownerNotified: false,
+    appsScript: {
+      configured: appsScriptConfigured,
+      sent: false,
+    },
+    smtp: {
+      configured: smtpConfigured,
+      ownerNotified: false,
+    },
   };
 
+  if (appsScriptConfigured) {
+    const appsScriptResult = await sendGoogleAppsScriptNotification('contact', {
+      name: contact.name || '',
+      email: contact.email || '',
+      phone: contact.phone || '',
+      subject: contact.subject || '',
+      message: contact.message || '',
+    });
+    result.appsScript = appsScriptResult;
+    if (appsScriptResult.sent) {
+      result.ownerNotified = true;
+    }
+  }
+
   const ownerEmail = process.env.OWNER_EMAIL?.trim();
-  if (!result.configured || !ownerEmail) {
+  if (!smtpConfigured || !ownerEmail) {
     return result;
   }
 
@@ -168,6 +427,7 @@ export const sendContactEmail = async (contact) => {
       `,
     });
     result.ownerNotified = true;
+    result.smtp.ownerNotified = true;
   } catch (err) {
     console.error('[Mailer] Failed to send contact notification:', err.message);
   }

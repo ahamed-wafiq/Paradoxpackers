@@ -25,7 +25,9 @@ Configure these in cPanel → **Setup Node.js App** → **Environment Variables*
 | `MYSQL_DATABASE` | Yes | `paradox879_paradox_packers` |
 | `MYSQL_USER` | Yes | `paradox879_paradox_app` |
 | `MYSQL_PASSWORD` | Yes | Password for `paradox879_paradox_app` |
-| `OWNER_EMAIL` | Optional | Business email where booking & contact alerts are sent |
+| `GOOGLE_SCRIPT_URL` | Optional | Deployed Google Apps Script Web App URL (`https://script.google.com/macros/s/.../exec`) |
+| `GOOGLE_SCRIPT_SECRET` | Optional | Shared secret token verified by your Google Apps Script handler (never prefixed with `NEXT_PUBLIC_`) |
+| `OWNER_EMAIL` | Optional | Business email where SMTP booking & contact alerts are sent |
 | `SMTP_HOST` | Optional | SMTP host, e.g. `smtp.gmail.com` or your cPanel mail server |
 | `SMTP_PORT` | Optional | `587` (STARTTLS) or `465` (SSL) |
 | `SMTP_SECURE` | Optional | `false` for port `587`, `true` for port `465` |

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { setPoolForTesting } from '../src/lib/db.js';
+import { setFetchForTesting } from '../src/lib/mailer.js';
 import { GET as getHealth } from '../src/app/api/health/route.js';
 import { POST as postBooking } from '../src/app/api/bookings/route.js';
 import { POST as postContact } from '../src/app/api/contact/route.js';
@@ -39,15 +40,22 @@ function getFutureDateIso(daysAhead = 7) {
   return new Date(Date.now() + daysAhead * 86400000).toISOString().slice(0, 10);
 }
 
-describe('ParadoxPackers MySQL API Routes', () => {
+describe('ParadoxPackers MySQL API Routes & Notifications', () => {
   const originalEnv = { ...process.env };
 
   beforeEach(() => {
     setPoolForTesting(null);
+    setFetchForTesting(null);
+    delete process.env.GOOGLE_SCRIPT_URL;
+    delete process.env.GOOGLE_SCRIPT_SECRET;
+    delete process.env.SMTP_HOST;
+    delete process.env.SMTP_USER;
+    delete process.env.SMTP_PASS;
   });
 
   afterEach(() => {
     setPoolForTesting(null);
+    setFetchForTesting(null);
     process.env = { ...originalEnv };
   });
 
@@ -75,11 +83,14 @@ describe('ParadoxPackers MySQL API Routes', () => {
     assert.equal(res.status, 200);
     assert.equal(data.status, 'ok');
     assert.equal(data.database, 'disconnected');
+    assert.equal(data.emailConfigured, false);
     assert.ok(data.databaseError);
   });
 
-  it('GET /api/health reports connected when MySQL pool responds', async () => {
+  it('GET /api/health reports connected and emailConfigured=true when Google Apps Script is configured', async () => {
     setPoolForTesting(createMockPool());
+    process.env.GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/test-id/exec';
+    process.env.GOOGLE_SCRIPT_SECRET = 'super-secret-token';
 
     const res = await getHealth(
       new Request('http://localhost/api/health', {
@@ -91,9 +102,10 @@ describe('ParadoxPackers MySQL API Routes', () => {
     assert.equal(res.status, 200);
     assert.equal(data.database, 'connected');
     assert.equal(data.databaseError, null);
+    assert.equal(data.emailConfigured, true);
   });
 
-  it('POST /api/bookings creates a booking using parameterized SQL queries', async () => {
+  it('POST /api/bookings creates a booking using parameterized SQL queries when notifications are unconfigured', async () => {
     const mockPool = createMockPool({
       executeImpl: async (sql) => {
         if (sql.startsWith('SELECT 1')) return [[], []];
@@ -126,6 +138,10 @@ describe('ParadoxPackers MySQL API Routes', () => {
     assert.match(body.bookingId, /^PPM-\d{8}-[A-F0-9]{6}$/);
     assert.equal(body.data.propertyType, '1 RK');
     assert.deepEqual(body.data.services, ['Packing', 'Transportation']);
+    assert.equal(body.emailStatus.configured, false);
+    assert.equal(body.emailStatus.ownerNotified, false);
+    assert.equal(body.emailStatus.appsScript.configured, false);
+    assert.equal(body.emailStatus.appsScript.sent, false);
 
     assert.equal(mockPool.executed.length, 2);
     assert.match(mockPool.executed[0].sql, /SELECT 1 AS found FROM bookings WHERE booking_id = \?/);
@@ -137,6 +153,139 @@ describe('ParadoxPackers MySQL API Routes', () => {
     assert.equal(insertParams[6], '1 RK');
     assert.equal(insertParams[8], JSON.stringify(['Packing', 'Transportation']));
     assert.equal(insertParams[9], "Call before arrival'; DROP TABLE bookings; --");
+  });
+
+  it('POST /api/bookings sends Google Apps Script notification, follows 302 ContentService redirect, and hides secret', async () => {
+    const mockPool = createMockPool({
+      executeImpl: async (sql) => {
+        if (sql.startsWith('SELECT 1')) return [[], []];
+        return [{ insertId: 101, affectedRows: 1 }, []];
+      },
+    });
+    setPoolForTesting(mockPool);
+
+    process.env.GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/deploy-123/exec';
+    process.env.GOOGLE_SCRIPT_SECRET = 'secret-value-never-leak';
+
+    const fetchCalls = [];
+    setFetchForTesting(async (url, options) => {
+      fetchCalls.push({ url, options });
+      if (fetchCalls.length === 1) {
+        return new Response('', {
+          status: 302,
+          headers: {
+            location: 'https://script.googleusercontent.com/macros/echo?user_content_key=abc',
+          },
+        });
+      }
+      return new Response(JSON.stringify({ success: true, status: 'sent' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    });
+
+    const movingDate = getFutureDateIso(6);
+    const res = await postBooking(
+      makeJsonRequest(
+        'http://localhost/api/bookings',
+        {
+          name: 'Meera Kulkarni',
+          phone: '9820123456',
+          email: 'meera@example.com',
+          pickupLocation: 'Mira Road',
+          dropLocation: 'Borivali',
+          propertyType: '2 BHK',
+          movingDate,
+          services: ['Packing', 'Loading', 'Transportation'],
+          message: 'Ground floor to 4th floor with lift',
+        },
+        '10.0.0.13'
+      )
+    );
+    const rawResponseText = await res.text();
+    const body = JSON.parse(rawResponseText);
+
+    assert.equal(res.status, 201);
+    assert.equal(body.success, true);
+    assert.equal(body.emailStatus.configured, true);
+    assert.equal(body.emailStatus.ownerNotified, true);
+    assert.equal(body.emailStatus.appsScript.configured, true);
+    assert.equal(body.emailStatus.appsScript.sent, true);
+    assert.equal(rawResponseText.includes('secret-value-never-leak'), false);
+    assert.equal(rawResponseText.includes('deploy-123'), false);
+
+    assert.equal(fetchCalls.length, 2);
+    assert.equal(fetchCalls[0].url, 'https://script.google.com/macros/s/deploy-123/exec');
+    assert.equal(fetchCalls[0].options.method, 'POST');
+    assert.equal(fetchCalls[0].options.redirect, 'manual');
+
+    const sentPayload = JSON.parse(fetchCalls[0].options.body);
+    assert.equal(sentPayload.token, 'secret-value-never-leak');
+    assert.equal(sentPayload.type, 'booking');
+    assert.equal(sentPayload.data.name, 'Meera Kulkarni');
+    assert.equal(sentPayload.data.email, 'meera@example.com');
+    assert.equal(sentPayload.data.phone, '+919820123456');
+    assert.equal(sentPayload.data.pickupLocation, 'Mira Road');
+    assert.equal(sentPayload.data.dropLocation, 'Borivali');
+    assert.equal(sentPayload.data.propertyType, '2 BHK');
+    assert.equal(sentPayload.data.movingDate, movingDate);
+    assert.deepEqual(sentPayload.data.services, ['Packing', 'Loading', 'Transportation']);
+    assert.equal(sentPayload.data.message, 'Ground floor to 4th floor with lift');
+
+    assert.equal(
+      fetchCalls[1].url,
+      'https://script.googleusercontent.com/macros/echo?user_content_key=abc'
+    );
+    assert.equal(fetchCalls[1].options.method, 'GET');
+    assert.equal(fetchCalls[1].options.body, undefined);
+  });
+
+  it('POST /api/bookings still saves to MySQL (201) if Google Apps Script delivery fails or times out', async () => {
+    const mockPool = createMockPool({
+      executeImpl: async (sql) => {
+        if (sql.startsWith('SELECT 1')) return [[], []];
+        return [{ insertId: 102, affectedRows: 1 }, []];
+      },
+    });
+    setPoolForTesting(mockPool);
+
+    process.env.GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/deploy-err/exec';
+    process.env.GOOGLE_SCRIPT_SECRET = 'secret-should-stay-hidden';
+
+    setFetchForTesting(async () => {
+      const err = new Error('The operation was aborted');
+      err.name = 'AbortError';
+      throw err;
+    });
+
+    const res = await postBooking(
+      makeJsonRequest(
+        'http://localhost/api/bookings',
+        {
+          name: 'Vikram Joshi',
+          phone: '8369876686',
+          pickupLocation: 'Dahisar',
+          dropLocation: 'Bhayander',
+          propertyType: '1 BHK',
+          movingDate: getFutureDateIso(3),
+          services: ['Transportation'],
+        },
+        '10.0.0.14'
+      )
+    );
+    const rawResponseText = await res.text();
+    const body = JSON.parse(rawResponseText);
+
+    assert.equal(res.status, 201);
+    assert.equal(body.success, true);
+    assert.match(body.bookingId, /^PPM-\d{8}-[A-F0-9]{6}$/);
+    assert.equal(body.emailStatus.configured, true);
+    assert.equal(body.emailStatus.ownerNotified, false);
+    assert.equal(body.emailStatus.appsScript.configured, true);
+    assert.equal(body.emailStatus.appsScript.sent, false);
+    assert.match(body.emailStatus.appsScript.error, /timed out/i);
+    assert.equal(rawResponseText.includes('secret-should-stay-hidden'), false);
+    assert.equal(mockPool.executed.length, 2);
   });
 
   it('POST /api/bookings rejects invalid phone, past date, and empty services with 400', async () => {
@@ -246,11 +395,20 @@ describe('ParadoxPackers MySQL API Routes', () => {
     assert.equal(body.success, false);
   });
 
-  it('POST /api/contact creates a contact record using parameterized SQL queries', async () => {
+  it('POST /api/contact creates a contact record and sends Google Apps Script notification without SMTP', async () => {
     const mockPool = createMockPool({
       executeImpl: async () => [{ insertId: 19, affectedRows: 1 }, []],
     });
     setPoolForTesting(mockPool);
+
+    process.env.GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/contact-exec/exec';
+    process.env.GOOGLE_SCRIPT_SECRET = 'contact-secret-token';
+
+    const fetchCalls = [];
+    setFetchForTesting(async (url, options) => {
+      fetchCalls.push({ url, options });
+      return new Response(JSON.stringify({ status: 'ok' }), { status: 200 });
+    });
 
     const res = await postContact(
       makeJsonRequest(
@@ -270,6 +428,10 @@ describe('ParadoxPackers MySQL API Routes', () => {
     assert.equal(res.status, 201);
     assert.equal(body.success, true);
     assert.equal(body.data.id, 19);
+    assert.equal(body.emailStatus.configured, true);
+    assert.equal(body.emailStatus.ownerNotified, true);
+    assert.equal(body.emailStatus.appsScript.sent, true);
+
     assert.equal(mockPool.executed.length, 1);
     assert.match(mockPool.executed[0].sql, /INSERT INTO contacts/);
     assert.deepEqual(mockPool.executed[0].params, [
@@ -279,6 +441,58 @@ describe('ParadoxPackers MySQL API Routes', () => {
       'Office Shifting Enquiry',
       'Please share a quote for shifting from Dahisar to Borivali.',
     ]);
+
+    assert.equal(fetchCalls.length, 1);
+    const sentPayload = JSON.parse(fetchCalls[0].options.body);
+    assert.equal(sentPayload.token, 'contact-secret-token');
+    assert.equal(sentPayload.type, 'contact');
+    assert.deepEqual(sentPayload.data, {
+      name: 'Priya Nair',
+      email: 'priya@example.com',
+      phone: '+919820123456',
+      subject: 'Office Shifting Enquiry',
+      message: 'Please share a quote for shifting from Dahisar to Borivali.',
+    });
+  });
+
+  it('POST /api/contact saves enquiry (201) even if Apps Script returns error JSON or HTML', async () => {
+    const mockPool = createMockPool({
+      executeImpl: async () => [{ insertId: 25, affectedRows: 1 }, []],
+    });
+    setPoolForTesting(mockPool);
+
+    process.env.GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/contact-exec/exec';
+    process.env.GOOGLE_SCRIPT_SECRET = 'contact-secret-token';
+
+    setFetchForTesting(async () => {
+      return new Response(
+        JSON.stringify({ success: false, message: 'Invalid token' }),
+        { status: 200 }
+      );
+    });
+
+    const res = await postContact(
+      makeJsonRequest(
+        'http://localhost/api/contact',
+        {
+          name: 'Karan Mehta',
+          phone: '9820123456',
+          email: 'karan@example.com',
+          subject: 'Local Shifting',
+          message: 'Looking for local shifting quote within Borivali.',
+        },
+        '10.0.0.15'
+      )
+    );
+    const body = await res.json();
+
+    assert.equal(res.status, 201);
+    assert.equal(body.success, true);
+    assert.equal(body.data.id, 25);
+    assert.equal(body.emailStatus.configured, true);
+    assert.equal(body.emailStatus.ownerNotified, false);
+    assert.equal(body.emailStatus.appsScript.sent, false);
+    assert.equal(body.emailStatus.appsScript.error, 'Invalid token');
   });
 
   it('POST /api/contact validates required fields (400) and handles DB connection errors (503)', async () => {

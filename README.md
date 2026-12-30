@@ -119,6 +119,10 @@ MYSQL_DATABASE=paradox879_paradox_packers
 MYSQL_USER=paradox879_paradox_app
 MYSQL_PASSWORD=your-mysql-password
 
+# Optional Google Apps Script Email Webhook (server-side only; works without SMTP)
+GOOGLE_SCRIPT_URL=https://script.google.com/macros/s/your-deployment-id/exec
+GOOGLE_SCRIPT_SECRET=your-google-apps-script-webhook-secret
+
 # Optional SMTP email notifications
 OWNER_EMAIL=owner@yourdomain.com
 SMTP_HOST=smtp.gmail.com
