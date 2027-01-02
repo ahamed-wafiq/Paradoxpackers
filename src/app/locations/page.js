@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { MapPin, ArrowRight, Compass, CheckCircle2, Info } from 'lucide-react';
+import { MapPin, ArrowRight, Compass } from 'lucide-react';
 import {
   BUSINESS_CONFIG,
   isConfiguredValue,
@@ -7,15 +7,15 @@ import {
 } from '../../config/business';
 
 export const metadata = {
-  title: 'Service Areas | Bhayander, Mira Road, Dahisar, Borivali & All Mumbai',
+  title: 'Service Areas | Bhayander, Mira Road, Dahisar, Borivali & Mumbai to All Over India',
   description:
-    'Paradox Packers and Movers serves Bhayander, Mira Road, Dahisar, Borivali, and all over Mumbai for home and office shifting.',
+    'Paradox Packers and Movers serves Bhayander, Mira Road, Dahisar, Borivali, and Mumbai to all over India for home and office shifting.',
   keywords: [
     'Packers and Movers Bhayander',
     'Packers and Movers Mira Road',
     'Packers and Movers Dahisar',
     'Packers and Movers Borivali',
-    'Packers and Movers Mumbai',
+    'Packers and Movers Mumbai to All India',
   ],
   alternates: {
     canonical: '/locations',
@@ -35,11 +35,11 @@ export default function LocationsPage() {
               Service Areas
             </span>
             <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight mb-3">
-              Bhayander, Mira Road, Dahisar, Borivali &amp; All Mumbai
+              Bhayander, Mira Road, Dahisar, Borivali &amp; Mumbai to All Over India
             </h1>
-            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
               Local shifting, home relocation, and office moving across our primary zones.
-              We serve all over Mumbai.
+              We serve Mumbai to all over India.
             </p>
           </div>
         </div>
@@ -86,30 +86,30 @@ export default function LocationsPage() {
             ))}
           </div>
 
-          <div className="mt-6 rounded-xl border border-navy-200 bg-navy-50 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3 max-w-2xl">
-              <Compass className="h-5 w-5 text-navy-800 shrink-0 mt-0.5" />
+          <div className="mt-6 rounded-xl border border-navy-200 bg-navy-50 p-6 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5 max-w-2xl">
+              <Compass className="h-6 w-6 text-navy-800 shrink-0 mt-1" />
               <div>
-                <h3 className="font-display text-sm sm:text-base font-bold text-navy-800">
-                  We Serve All Over Mumbai
+                <h3 className="font-display text-lg sm:text-2xl font-bold text-navy-800 mb-1">
+                  We Serve Mumbai to All Over India
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-700">
-                  Household and office shifting across Western, Central, and Harbour
-                  Mumbai suburbs—share your pickup and drop points to book.
+                <p className="text-sm sm:text-base text-slate-700">
+                  Household and office shifting across Mumbai and nationwide relocation
+                  from Mumbai to any city in India—share your pickup and drop points to book.
                 </p>
               </div>
             </div>
-            <Link href="/#booking-section" className="btn-primary shrink-0">
+            <Link href="/#booking-section" className="btn-primary text-sm sm:text-base px-6 py-3 shrink-0">
               <span>Book Your Move</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
       </section>
 
-      <section className="py-10 bg-surface border-t border-slate-200/80">
-        <div className="container-shell">
-          {mapsEmbedUrl && hasAddress ? (
+      {mapsEmbedUrl && hasAddress && (
+        <section className="py-10 bg-surface border-t border-slate-200/80">
+          <div className="container-shell">
             <div className="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm">
               <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
@@ -144,27 +144,9 @@ export default function LocationsPage() {
                 />
               </div>
             </div>
-          ) : (
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-start gap-2.5">
-                <Info className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-                <p className="text-xs sm:text-sm text-slate-600">
-                  Interactive Google Map activates once an office address and map URL are
-                  added in{' '}
-                  <code className="rounded bg-surface px-1.5 py-0.5 text-[11px] font-semibold text-navy-800">
-                    src/config/business.js
-                  </code>
-                  .
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg shrink-0">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>Serving All Over Mumbai</span>
-              </span>
-            </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
     </>
   );
 }

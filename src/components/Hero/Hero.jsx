@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
+  Phone,
   ShieldCheck,
   Truck,
   Building2,
@@ -11,6 +12,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import heroTruckImg from '../../assets/hero-moving-truck.jpg';
+import { BUSINESS_CONFIG, getPhoneHref } from '../../config/business';
 
 const trustHighlights = [
   {
@@ -48,37 +50,38 @@ export default function Hero({ onScrollToBooking }) {
           >
             <div className="mb-3.5 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-1 text-[11px] sm:text-xs font-medium text-amber-300">
               <MapPin className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-              <span>Bhayander &bull; Mira Road &bull; Dahisar &bull; Borivali &bull; All Mumbai</span>
+              <span>Bhayander &bull; Mira Road &bull; Dahisar &bull; Borivali &bull; Mumbai to All Over India</span>
             </div>
 
-            <h1 className="font-display text-2xl sm:text-3xl lg:text-[38px] font-bold leading-[1.15] text-white mb-4">
+            <h1 className="font-display text-[38px] sm:text-[50px] lg:text-[58px] xl:text-[64px] font-extrabold leading-[1.06] text-white mb-5">
               Moving Made Easy.{' '}
               <span className="text-amber-400">Every Step of the Way.</span>
             </h1>
 
-            <p className="text-sm sm:text-[15px] leading-relaxed text-slate-200 max-w-lg mb-6">
+            <p className="text-[16px] sm:text-[18px] lg:text-[20px] leading-relaxed text-slate-200 max-w-xl mb-7">
               Professional home and office relocation services you can trust. Safe
               packing, reliable transportation, and hassle-free shifting across
-              Bhayander, Mira Road, Dahisar, Borivali and all over Mumbai.
+              Bhayander, Mira Road, Dahisar, Borivali and Mumbai to all over India.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
               <button
                 type="button"
                 onClick={onScrollToBooking}
-                className="btn-primary px-6 py-3"
+                className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-amber-500 px-8 py-4 sm:py-5 text-base sm:text-lg font-bold text-navy-900 shadow-sm transition-all duration-200 hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 active:scale-[0.99]"
               >
                 <span>Book Your Move</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-5 w-5" />
               </button>
 
-              <button
-                type="button"
-                onClick={onScrollToBooking}
-                className="btn-outline-light px-6 py-3"
+              <a
+                href={getPhoneHref()}
+                className="inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/35 bg-white/10 px-8 py-4 sm:py-5 text-base sm:text-lg font-bold text-white transition-all duration-200 hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/60"
+                aria-label={`Call ${BUSINESS_CONFIG.contact.phone}`}
               >
-                <span>Get a Free Quote</span>
-              </button>
+                <Phone className="h-5 w-5 text-amber-400 shrink-0" />
+                <span>Call {BUSINESS_CONFIG.contact.phone}</span>
+              </a>
             </div>
           </motion.div>
 

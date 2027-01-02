@@ -12,7 +12,7 @@ import ContactForm from '../../components/ContactForm/ContactForm';
 export const metadata = {
   title: 'Contact Us',
   description:
-    'Contact Paradox Packers and Movers for household shifting, office relocation, or packing enquiries across Bhayander, Mira Road, Dahisar, Borivali, and all over Mumbai.',
+    'Contact Paradox Packers and Movers for household shifting, office relocation, or packing enquiries across Bhayander, Mira Road, Dahisar, Borivali, and Mumbai to all over India.',
   alternates: {
     canonical: '/contact',
   },
@@ -153,7 +153,7 @@ export default function ContactPage() {
                     </span>
                   ))}
                   <span className="rounded-md bg-navy-50 border border-navy-200 px-2.5 py-1 text-xs font-semibold text-navy-800">
-                    All Over Mumbai
+                    Mumbai to All Over India
                   </span>
                 </div>
               </div>

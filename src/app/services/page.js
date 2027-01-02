@@ -40,7 +40,8 @@ export default function ServicesPage() {
             </h1>
             <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
               Full door-to-door relocation or individual packing, loading, and transport
-              services across Bhayander, Mira Road, Dahisar, Borivali, and all Mumbai.
+              services across Bhayander, Mira Road, Dahisar, Borivali, and Mumbai to all
+              over India.
             </p>
           </div>
         </div>

@@ -68,10 +68,10 @@ export default function Navbar() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <a
               href={getPhoneHref()}
-              className="inline-flex items-center gap-1.5 font-medium text-white transition-colors hover:text-amber-400"
+              className="inline-flex items-center gap-2 font-medium text-white transition-colors hover:text-amber-400"
               aria-label="Call Paradox Packers and Movers"
             >
-              <Phone className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+              <Phone className="h-4 w-4 sm:h-5 sm:w-5 text-amber-400 shrink-0" />
               <span>{phone}</span>
             </a>
 
@@ -96,9 +96,9 @@ export default function Navbar() {
               href={getWhatsAppHref()}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded bg-emerald-600/20 px-2.5 py-1 font-medium text-emerald-300 transition-colors hover:bg-emerald-600/30 hover:text-white"
+              className="inline-flex items-center gap-2 rounded bg-emerald-600/20 px-2.5 py-1 font-medium text-emerald-300 transition-colors hover:bg-emerald-600/30 hover:text-white"
             >
-              <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+              <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" />
               <span>WhatsApp Us</span>
             </a>
           </div>

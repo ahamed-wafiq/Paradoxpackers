@@ -51,7 +51,7 @@ export default function Footer() {
             </Link>
             <p className="text-xs sm:text-[13px] leading-relaxed text-slate-300 mb-4">
               Careful home and office relocation across Bhayander, Mira Road, Dahisar,
-              Borivali &amp; all over Mumbai.
+              Borivali &amp; Mumbai to all over India.
             </p>
             <a
               href={getWhatsAppHref()}
@@ -118,7 +118,7 @@ export default function Footer() {
                 href="/locations"
                 className="rounded bg-amber-500/20 px-2 py-1 text-[11px] font-semibold text-amber-300 border border-amber-400/30 hover:bg-amber-500/30 transition-colors"
               >
-                All Over Mumbai
+                Mumbai to All Over India
               </Link>
             </div>
 

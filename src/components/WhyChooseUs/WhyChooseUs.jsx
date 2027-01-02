@@ -29,7 +29,7 @@ const reasons = [
   {
     icon: MapPinned,
     title: 'Local Area Coverage',
-    description: 'Serving Bhayander, Mira Road, Dahisar, Borivali, and all Mumbai.',
+    description: 'Serving Bhayander, Mira Road, Dahisar, Borivali & Mumbai to all India.',
   },
   {
     icon: Building2,

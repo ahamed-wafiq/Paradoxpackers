@@ -12,13 +12,14 @@ export const metadata = {
     template: `%s | ${BUSINESS_CONFIG.brandName}`,
   },
   description:
-    'Paradox Packers and Movers provides reliable household shifting, office relocation, packing, loading, and furniture transportation across Bhayander, Mira Road, Dahisar, Borivali, and all over Mumbai.',
+    'Paradox Packers and Movers provides reliable household shifting, office relocation, packing, loading, and furniture transportation across Bhayander, Mira Road, Dahisar, Borivali, and Mumbai to all over India.',
   keywords: [
     'Packers and Movers Bhayander',
     'Packers and Movers Mira Road',
     'Packers and Movers Dahisar',
     'Packers and Movers Borivali',
     'Packers and Movers Mumbai',
+    'Packers and Movers Mumbai to All India',
     'Home Shifting Services',
     'Office Relocation Services',
   ],
@@ -28,7 +29,7 @@ export const metadata = {
     siteName: BUSINESS_CONFIG.brandName,
     title: `${BUSINESS_CONFIG.brandName} | ${BUSINESS_CONFIG.tagline}`,
     description:
-      'Professional home and office relocation services across Bhayander, Mira Road, Dahisar, Borivali and all over Mumbai.',
+      'Professional home and office relocation services across Bhayander, Mira Road, Dahisar, Borivali and Mumbai to all over India.',
   },
   icons: {
     icon: '/favicon.svg',
@@ -41,7 +42,7 @@ function buildLocalBusinessStructuredData() {
     '@type': 'MovingCompany',
     name: BUSINESS_CONFIG.brandName,
     url: BUSINESS_CONFIG.siteUrl,
-    areaServed: ['Bhayander', 'Mira Road', 'Dahisar', 'Borivali', 'Mumbai'],
+    areaServed: ['Bhayander', 'Mira Road', 'Dahisar', 'Borivali', 'Mumbai', 'India'],
   };
 
   if (isConfiguredValue(BUSINESS_CONFIG.contact.phone)) {

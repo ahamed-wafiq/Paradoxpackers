@@ -11,7 +11,7 @@ export const BUSINESS_CONFIG = {
   shortName: 'PARADOX PACKERS & MOVERS',
   category: 'Packers and Movers / Home and Office Relocation',
   tagline: 'Moving Made Easy. Every Step of the Way.',
-  regionSummary: 'Bhayander, Mira Road, Dahisar, Borivali & All Over Mumbai',
+  regionSummary: 'Bhayander, Mira Road, Dahisar, Borivali & Mumbai to All Over India',
 
   contact: {
     phone: '+91 83698 76686',
@@ -70,7 +70,7 @@ export const BUSINESS_CONFIG = {
     },
   ],
 
-  additionalCoverageNote: 'We serve all over Mumbai.',
+  additionalCoverageNote: 'We serve Mumbai to all over India.',
 
   // Add genuine, verified customer reviews here as they are received.
   testimonials: [],

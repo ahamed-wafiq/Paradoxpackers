@@ -131,23 +131,23 @@ export default function HomeClient() {
                 </li>
               </ul>
 
-              <div className="rounded-xl bg-navy-900 p-4 text-white space-y-2.5">
-                <p className="font-display text-xs sm:text-sm font-bold">Need Quick Help?</p>
-                <div className="flex flex-col sm:flex-row gap-2">
+              <div className="rounded-2xl bg-navy-900 p-6 sm:p-7 text-white space-y-4 shadow-card">
+                <p className="font-display text-lg sm:text-xl font-bold">Need Quick Help?</p>
+                <div className="flex flex-col gap-3">
                   <a
                     href={getPhoneHref()}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-white/10 border border-white/20 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/20 transition-colors"
+                    className="inline-flex items-center justify-center gap-3 rounded-xl bg-white/10 border border-white/25 px-5 py-3.5 text-base sm:text-lg font-bold text-white hover:bg-white/20 transition-colors"
                   >
-                    <Phone className="h-3.5 w-3.5 text-amber-400" />
+                    <Phone className="h-6 w-6 text-amber-400 shrink-0" />
                     <span>{BUSINESS_CONFIG.contact.phone}</span>
                   </a>
                   <a
                     href={getWhatsAppHref()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#25D366] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#20BD5A] transition-colors"
+                    className="inline-flex items-center justify-center gap-3 rounded-xl bg-[#25D366] px-5 py-3.5 text-base sm:text-lg font-bold text-white hover:bg-[#20BD5A] transition-colors"
                   >
-                    <MessageCircle className="h-3.5 w-3.5" />
+                    <MessageCircle className="h-6 w-6 fill-current shrink-0" />
                     <span>WhatsApp</span>
                   </a>
                 </div>
@@ -172,7 +172,7 @@ export default function HomeClient() {
                 Service Areas
               </span>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-navy-800">
-                Primary Locations &amp; All Mumbai
+                Primary Locations &amp; Mumbai to All Over India
               </h2>
             </div>
             <Link
@@ -202,14 +202,16 @@ export default function HomeClient() {
             ))}
           </div>
 
-          <div className="mt-3 rounded-lg border border-navy-200 bg-navy-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-navy-800">
-            <span>{BUSINESS_CONFIG.additionalCoverageNote}</span>
+          <div className="mt-4 rounded-xl border border-navy-200 bg-navy-50 px-5 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span className="font-display text-lg sm:text-2xl font-bold text-navy-800">
+              {BUSINESS_CONFIG.additionalCoverageNote}
+            </span>
             <Link
               href="/#booking-section"
-              className="text-amber-600 hover:text-amber-500 inline-flex items-center gap-1"
+              className="btn-primary text-sm sm:text-base px-5 py-2.5 shrink-0"
             >
-              <span>Book Anywhere in Mumbai</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <span>Book Mumbai to All India</span>
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>

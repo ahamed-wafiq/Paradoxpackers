@@ -7,7 +7,7 @@ import aboutTeamImg from '../../assets/about-packers-team.jpg';
 export const metadata = {
   title: 'About Us',
   description:
-    'Learn about Paradox Packers and Movers — a home and office relocation service provider serving Bhayander, Mira Road, Dahisar, Borivali and all over Mumbai.',
+    'Learn about Paradox Packers and Movers — a home and office relocation service provider serving Bhayander, Mira Road, Dahisar, Borivali and Mumbai to all over India.',
   alternates: {
     canonical: '/about',
   },
@@ -50,7 +50,7 @@ export default function AboutPage() {
             </h1>
             <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
               Home and office relocation services across Bhayander, Mira Road, Dahisar,
-              Borivali, and all over Mumbai.
+              Borivali, and Mumbai to all over India.
             </p>
           </div>
         </div>
