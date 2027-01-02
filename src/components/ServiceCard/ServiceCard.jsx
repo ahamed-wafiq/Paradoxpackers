@@ -27,7 +27,7 @@ export default function ServiceCard({ service, onGetQuote, index = 0 }) {
 
       <div className="flex flex-1 flex-col justify-between p-3.5 sm:p-4 min-w-0">
         <div>
-          <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-600 mb-0.5">
+          <span className="inline-block text-[13px] font-bold uppercase tracking-wider text-amber-600 mb-0.5">
             {service.categoryLabel}
           </span>
           <h3 className="font-display text-sm sm:text-base font-bold text-navy-800 leading-snug mb-1">

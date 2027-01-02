@@ -66,7 +66,7 @@ export default function HomeClient() {
         <div className="container-shell">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
             <div>
-              <span className="inline-block rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-600 mb-1">
+              <span className="inline-block rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[14px] font-bold uppercase tracking-wider text-amber-600 mb-1">
                 Our Services
               </span>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-navy-800">
@@ -104,7 +104,7 @@ export default function HomeClient() {
           <div className="grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-4">
               <div>
-                <span className="inline-block rounded-full bg-navy-800/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-navy-800 mb-1.5">
+                <span className="inline-block rounded-full bg-navy-800/10 px-2.5 py-0.5 text-[14px] font-bold uppercase tracking-wider text-navy-800 mb-1.5">
                   Quick Booking
                 </span>
                 <h2 className="font-display text-xl sm:text-2xl font-bold text-navy-800 mb-1.5">
@@ -116,7 +116,7 @@ export default function HomeClient() {
                 </p>
               </div>
 
-              <ul className="rounded-xl bg-white p-4 border border-slate-200 shadow-sm space-y-2 text-xs sm:text-[13px] text-slate-700">
+              <ul className="rounded-xl bg-white p-4 border border-slate-200 shadow-sm space-y-2 text-xs sm:text-[16px] text-slate-700">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-amber-500 shrink-0" />
                   <span>Instant booking reference generated</span>
@@ -168,7 +168,7 @@ export default function HomeClient() {
         <div className="container-shell">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
             <div>
-              <span className="inline-block rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-600 mb-1">
+              <span className="inline-block rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[14px] font-bold uppercase tracking-wider text-amber-600 mb-1">
                 Service Areas
               </span>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-navy-800">
@@ -197,7 +197,7 @@ export default function HomeClient() {
                     {area.name}
                   </h3>
                 </div>
-                <p className="text-[11px] text-slate-500 truncate">{area.zone}</p>
+                <p className="text-[14px] text-slate-500 truncate">{area.zone}</p>
               </Link>
             ))}
           </div>

@@ -48,7 +48,7 @@ export default function WhyChooseUs() {
     <section className="py-9 lg:py-12 bg-white">
       <div className="container-shell">
         <div className="max-w-xl mx-auto text-center mb-6">
-          <span className="inline-block rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-600 mb-1.5">
+          <span className="inline-block rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[14px] font-bold uppercase tracking-wider text-amber-600 mb-1.5">
             Why Choose Us
           </span>
           <h2 className="font-display text-xl sm:text-2xl font-bold text-navy-800">
@@ -75,7 +75,7 @@ export default function WhyChooseUs() {
                   <h3 className="font-display text-xs sm:text-sm font-bold text-navy-800 mb-0.5">
                     {item.title}
                   </h3>
-                  <p className="text-[11px] sm:text-xs text-slate-600 leading-snug">
+                  <p className="text-[14px] text-slate-600 leading-snug">
                     {item.description}
                   </p>
                 </div>

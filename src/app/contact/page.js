@@ -29,7 +29,7 @@ export default function ContactPage() {
       <section className="bg-navy-900 py-10 sm:py-12 text-white">
         <div className="container-shell">
           <div className="max-w-2xl">
-            <span className="inline-block rounded-full bg-amber-500/20 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-2.5">
+            <span className="inline-block rounded-full bg-amber-500/20 px-3 py-0.5 text-[14px] font-bold uppercase tracking-wider text-amber-400 mb-2.5">
               Contact Us
             </span>
             <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight mb-3">
@@ -57,7 +57,7 @@ export default function ContactPage() {
                       <Phone className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <p className="text-[14px] font-semibold uppercase tracking-wider text-slate-500">
                         Phone
                       </p>
                       <a
@@ -74,7 +74,7 @@ export default function ContactPage() {
                       <Mail className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <p className="text-[14px] font-semibold uppercase tracking-wider text-slate-500">
                         Email
                       </p>
                       <a
@@ -91,7 +91,7 @@ export default function ContactPage() {
                       <MessageCircle className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <p className="text-[14px] font-semibold uppercase tracking-wider text-slate-500">
                         WhatsApp
                       </p>
                       <a
@@ -111,7 +111,7 @@ export default function ContactPage() {
                         <Clock className="h-4 w-4" />
                       </div>
                       <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        <p className="text-[14px] font-semibold uppercase tracking-wider text-slate-500">
                           Hours
                         </p>
                         <p className="text-xs sm:text-sm font-semibold text-navy-800">
@@ -127,7 +127,7 @@ export default function ContactPage() {
                         <MapPin className="h-4 w-4" />
                       </div>
                       <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        <p className="text-[14px] font-semibold uppercase tracking-wider text-slate-500">
                           Address
                         </p>
                         <p className="text-xs sm:text-sm font-semibold text-navy-800">

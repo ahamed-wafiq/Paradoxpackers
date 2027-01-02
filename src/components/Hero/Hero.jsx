@@ -48,17 +48,17 @@ export default function Hero({ onScrollToBooking }) {
             transition={{ duration: 0.45, ease: 'easeOut' }}
             className="lg:col-span-6 text-white"
           >
-            <div className="mb-3.5 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-1 text-[11px] sm:text-xs font-medium text-amber-300">
+            <div className="mb-3.5 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-1 text-[14px] font-medium text-amber-300">
               <MapPin className="h-3.5 w-3.5 text-amber-400 shrink-0" />
               <span>Bhayander &bull; Mira Road &bull; Dahisar &bull; Borivali &bull; Mumbai to All Over India</span>
             </div>
 
-            <h1 className="font-display text-[38px] sm:text-[50px] lg:text-[58px] xl:text-[64px] font-extrabold leading-[1.06] text-white mb-5">
+            <h1 className="font-display text-[41px] sm:text-[53px] lg:text-[61px] xl:text-[67px] font-extrabold leading-[1.06] text-white mb-5">
               Moving Made Easy.{' '}
               <span className="text-amber-400">Every Step of the Way.</span>
             </h1>
 
-            <p className="text-[16px] sm:text-[18px] lg:text-[20px] leading-relaxed text-slate-200 max-w-xl mb-7">
+            <p className="text-[19px] sm:text-[21px] lg:text-[23px] leading-relaxed text-slate-200 max-w-xl mb-7">
               Professional home and office relocation services you can trust. Safe
               packing, reliable transportation, and hassle-free shifting across
               Bhayander, Mira Road, Dahisar, Borivali and Mumbai to all over India.
@@ -118,10 +118,10 @@ export default function Hero({ onScrollToBooking }) {
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="font-display text-xs sm:text-[13px] font-bold text-navy-800 truncate">
+                    <h2 className="font-display text-xs sm:text-[16px] font-bold text-navy-800 truncate">
                       {item.title}
                     </h2>
-                    <p className="text-[11px] text-slate-600 truncate">{item.subtitle}</p>
+                    <p className="text-[14px] text-slate-600 truncate">{item.subtitle}</p>
                   </div>
                 </div>
               );

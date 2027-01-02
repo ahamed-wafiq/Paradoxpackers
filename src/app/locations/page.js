@@ -31,7 +31,7 @@ export default function LocationsPage() {
       <section className="bg-navy-900 py-10 sm:py-12 text-white">
         <div className="container-shell">
           <div className="max-w-2xl">
-            <span className="inline-block rounded-full bg-amber-500/20 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-2.5">
+            <span className="inline-block rounded-full bg-amber-500/20 px-3 py-0.5 text-[14px] font-bold uppercase tracking-wider text-amber-400 mb-2.5">
               Service Areas
             </span>
             <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight mb-3">
@@ -71,7 +71,7 @@ export default function LocationsPage() {
                 </div>
 
                 <div className="pt-2.5 border-t border-slate-200/80 flex items-center justify-between">
-                  <span className="text-[11px] font-medium text-slate-500">
+                  <span className="text-[14px] font-medium text-slate-500">
                     {loc.zone}
                   </span>
                   <Link

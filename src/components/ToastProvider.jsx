@@ -11,7 +11,7 @@ export default function ToastProvider() {
         style: {
           background: '#102A43',
           color: '#FFFFFF',
-          fontSize: '14px',
+          fontSize: '17px',
           borderRadius: '10px',
         },
         success: {

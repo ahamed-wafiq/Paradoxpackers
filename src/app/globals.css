@@ -14,7 +14,7 @@
     color: #1E293B;
     background-color: #FFFFFF;
     overflow-x: hidden;
-    font-size: 0.875rem;
+    font-size: 15.25px;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -46,6 +46,6 @@
   }
 
   .form-label {
-    @apply mb-1 block text-xs sm:text-[13px] font-semibold text-navy-800;
+    @apply mb-1 block text-xs sm:text-[16px] font-semibold text-navy-800;
   }
 }

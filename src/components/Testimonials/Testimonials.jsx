@@ -16,7 +16,7 @@ export default function Testimonials() {
         {verifiedReviews.length > 0 ? (
           <>
             <div className="max-w-xl mx-auto text-center mb-8">
-              <span className="inline-block rounded-full bg-navy-800/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-navy-800 mb-2">
+              <span className="inline-block rounded-full bg-navy-800/10 px-3 py-1 text-[14px] font-bold uppercase tracking-wider text-navy-800 mb-2">
                 Customer Reviews
               </span>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-navy-800">
@@ -41,7 +41,7 @@ export default function Testimonials() {
                       {review.name}
                     </p>
                     {review.route && (
-                      <p className="text-[11px] text-slate-500 mt-0.5">{review.route}</p>
+                      <p className="text-[14px] text-slate-500 mt-0.5">{review.route}</p>
                     )}
                   </div>
                 </article>
